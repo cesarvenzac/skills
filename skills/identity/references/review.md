@@ -26,7 +26,8 @@ Fix, shoot again. Two passes at least; the first is never the one to keep.
 - **Legible at feed size.** Headlines and the product moment read on the contact sheet.
 - **Edges.** On the margin, or bled off by 15 percent or more; on the board, nothing important in
   a tile's part cut by the picture's edge.
-- **Labels carry facts.** Every mono label says something true (a version, a date, a name).
+- **Labels earn their place.** None unless a viewer needs it to read something else (`slop.md` §1).
+  Every eyebrow, code, year and strung tag shoot.mjs flags is cut, or kept for a reason you can say.
 - **Sharp and clean.** No warnings from shoot.mjs: soft plates, fonts that fell back, text cut by an
   edge or overlapping other text, pictures cut by only a little, an `<svg>` fallen back to 150 px.
   It can't see everything (letters drawn as SVG, icons crowding each other): look too.
@@ -37,12 +38,14 @@ Open each film's strip (`*.strip.png`, 12 frames evenly spaced) before watching 
 whole and centred at the ends and never held long; each frame is a clean still (no translucent
 overlaps, no clutter); the motion says the idea. Then watch it at full size, looping, twice.
 
-## Tells of template work
+## Slop
 
-From `art-direction.md` §11: decorative pills and tags, empty labels, numbered sections; italics
-for emphasis, fashionable display faces, tight tracking; many shades and opacities; borders on
-every container; default shadows, glows, glass, generic gradients; UI or diagrams too detailed to
-read; a mockup standing in for an idea; placeholders. Take out any you find.
+Go through `slop.md`, all of it, on every frame: labels, words, type, colour, containers, the brand
+book's pages, motion. Read `out/_words.txt` top to bottom and ask of every line who needs it. Then
+get a cold read: where you can start a subagent, give it only `out/_sheet.png`, the full-size stills,
+`out/_words.txt` and `slop.md` (not the set, the direction or this conversation) and ask for every
+tell with where it is. Cut what it finds unless the identity chose it on purpose, and say which you
+kept and why.
 
 ## Handing over
 

@@ -32,7 +32,7 @@ and write the same values to `brand/tokens.css`.
 
 Each a 16:9 shot, flat, the margin in, one thing per page:
 
-- **Cover**: the mark or wordmark large, a one-line statement, a mono label (the year, a version).
+- **Cover**: the mark or wordmark large, and a one-line statement. Nothing in the corners.
 - **Idea**: what the product does in a sentence, then the graphic idea it becomes, with the atom drawn
   large beside it.
 - **Atom**: the atom at four scales or four uses (tiled, cropped huge, as a frame, as an icon).
@@ -68,18 +68,21 @@ off the foot, a URL or a line at the foot.
 </section>
 ```
 
-**Social card, slide, event card.** A tile or shot with `c-poster`: a label at the head, a line at
-the foot, the atom between. Turned a few degrees in a collage.
+**Social card, slide, event card.** A tile or shot with `c-poster`: a line, the atom, and the one
+fact the post exists for (a date, a place, a price) if it has one. No label over the line. Turned a
+few degrees in a collage.
 
-**Ticket or card.** A small tile: mono labels top and bottom, the mark or a big line in the middle,
-a `.rule.dashed` as the tear line.
+**Ticket or card.** A small tile: the mark or a big line in the middle, a `.rule.dashed` as the tear
+line, and in mono only what a real ticket or card carries (a date, a place, a seat, a plan's
+period). No invented numbers or codes to make it look real.
 
 **Icon set.** A 3×3 or 4×3 CSS grid of inline SVG icons drawn with the atom's geometry, one stroke
-weight (`stroke="currentColor"`), each captioned with a `.label`.
+weight (`stroke="currentColor"`). Named with a `.label` on the icon page only; on the board and in
+use, no captions.
 
 **Product card.** The product's key moment redrawn in the identity's type and colour with its real
-copy and numbers: a `.hair` box, a header with a `.label`, rows of real data, one accent showing
-the result. Reads at feed size where a screenshot doesn't, and animates (a row filling, a value
+copy and numbers: a `.hair` box, a header in the product's own words, rows of real data, one accent
+showing the result. Reads at feed size where a screenshot doesn't, and animates (a row filling, a value
 counting).
 
 **Chart or figure.** The product's real numbers drawn with the atom: pills for bars, dots for
@@ -103,7 +106,7 @@ Points are shares of the element (`[0, 0]` top left, `[1, 1]` bottom right; beyo
 | call | draws | options worth knowing |
 | --- | --- | --- |
 | `rays(el, …)` | a fan of coloured bands from a point to a segment | `from`, `to` (the segment's ends), `count`, `colors`, `outline`, `sweep` (seconds: a loop) |
-| `strand(el, …)` | particles along a smooth path, a few labelled with values | `path`, `count`, `spread`, `sizes`, `colors`, `labels`, `labelColor`, `seed`, `grow` (seconds: a loop) |
+| `strand(el, …)` | particles along a smooth path, a few tagged with real values if you pass them | `path`, `count`, `spread`, `sizes`, `colors`, `values`, `labelColor`, `seed`, `grow` (seconds: a loop) |
 | `grid(el, …)` | hairline perspective: `floor`, `tunnel`, or `flat` cells | `mode`, `vanish`, `lines`, `depth`, `cell`, `color`, `opacity` |
 | `matrix(el, …)` | a grid of dots, filled or ringed | `cols`, `rows`, `filled` (a share, or `[col, row]` pairs), `color`, `ring`, `shape` (`circle`, `square`, `rounded`), `seed`, `blink` (seconds) |
 | `cells(el, …)` | a bitmap on a square grid: pixel marks, stepped shapes, charts counted in cells, a drawn alphabet | `bitmap` (rows of characters, `.` empty), `colors` (per character), `style`: `merged` (one shape, every corner eased in and out by `radius`), `tiles`, `rings` (`empty` rings the gaps too), `runs` (each run a pill, single cells dots, `thickness` per row) |
@@ -146,7 +149,7 @@ container of its own, so pins, margins and cq units inside it measure what the v
 
 ```html
 <div class="tile f-night edge-l edge-t"><div class="safe">
-  <span class="label pin-tl">Visits · this week</span> …
+  <span class="label pin-tl">Visits this week</span> …
 </div></div>
 ```
 

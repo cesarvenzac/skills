@@ -10,7 +10,7 @@ looks like a template.
 1. Design a system, not a logo
 2. Find the graphic language in what the product does
 3. Colour: few, saturated, flat
-4. Type: big, light, one family, and labels that carry facts
+4. Type: big, light, one family, and almost no labels
 5. Flat and drawn
 6. The product, designed
 7. Boards
@@ -28,7 +28,7 @@ Applications to design (markup in `applications.md`):
 - a website's hero or a section of it (nav, a big line, a button, one product moment);
 - a poster (paper proportions, type at the head, a picture running off the foot);
 - a social post, a slide, an event card, a ticket, a sticker, a business card;
-- an icon set (8 to 12 drawn the same way, with mono captions);
+- an icon set (8 to 12 drawn the same way);
 - a chart or a figure drawn in the brand's style;
 - the product's key moment, redrawn as a card (section 6);
 - the mark alone, and the mark in motion.
@@ -74,7 +74,7 @@ matrices) in the brand's colours; draw anything else as inline SVG or CSS.
   image inside a tile), never as a lit background behind everything.
 - One secondary text colour (`--ink-2`). Not five greys and three opacities.
 
-## 4. Type: big, light, one family, and labels that carry facts
+## 4. Type: big, light, one family, and almost no labels
 
 - One display family for the system: a book-weight serif for research, science, editorial and
   premium brands; a grotesk for tools and products. Weight 300 to 500, not bold. An existing
@@ -87,10 +87,12 @@ matrices) in the brand's colours; draw anything else as inline SVG or CSS.
   leading about 1, tracking optical only (`-0.01em` to `-0.02em`).
 - Small body copy (one or two sentences, at about a fifth of the headline) only where the
   application would really have it: a web hero's subline, a poster's footnote.
-- Mono capitals for labels (`.label`): a version (`V2.20`), a date (`SAT 28 MAR`), a figure number
-  (`FIGURE 1.30`), a file name (`INVOICE.PDF`), a state (`DATA CONNECTED`), coordinates. Real
-  information, placed at edges and corners, a few per tile at most. A label with nothing to say
-  is decoration; leave it out.
+- Labels (`.label`, mono capitals): **none by default**. One goes in only where a viewer needs it to
+  read something else: the name or unit of a number (`BEFORE` over 412 MB), an axis, the file a
+  tool is working on (`INTERVIEW.MOV`), a swatch's name and hex, a ticket's date and place. Never a
+  line over a headline, never one in every tile's corner, never a code, serial, figure number or
+  year made up to look technical. Most frames have none; the headline says what a label would.
+  `slop.md` §1 has the tells, and shoot.mjs flags the ones it can see.
 - Load the brand's fonts as web fonts; shoot.mjs warns when one fell back.
 
 ## 5. Flat and drawn
@@ -99,7 +101,8 @@ matrices) in the brand's colours; draw anything else as inline SVG or CSS.
   isometric exploded views (`.c-stack.drawn`), flat cards overlapping and turned a few degrees.
 - Hairlines (`--line`, `.lines`, `.rule`, `.hair`) as structure: a grid behind a frame, a rule under
   a nav, a box round a label. One weight, one colour.
-- Icons drawn with one stroke weight, rounded or square to match the atom, captioned in mono.
+- Icons drawn with one stroke weight, rounded or square to match the atom. Named once, on the icon
+  page; on the board and in use they need no captions.
 - Diagrams are welcome if they read at feed size: few boxes, big labels, one idea. A diagram you
   have to zoom into is noise.
 - Shadows (`.lift`, `.f-studio`) are for a product-shot series that wants air. Pick that for a
@@ -163,13 +166,5 @@ identity".
 
 ## 11. Tells of template work
 
-Check every frame for these; most templates show three or four:
-
-- pills and tags as decoration, labels that carry no information, numbered sections;
-- italic words for emphasis; a display face chosen because it's fashionable, not because it's
-  the brand's; tracking pulled tight past optical;
-- several shades and opacities of the same colour; borders round every container;
-- drop shadows, glows and glass by default; a purple-blue gradient behind everything;
-- UI so detailed it can't be read at feed size; diagrams that need zooming;
-- a whole page shrunk into a frame; a mockup device standing in for an idea;
-- lorem ipsum, placeholder avatars, empty states.
+`slop.md` lists what makes work look generated, from labels to motion, and how to look for it. Most
+templates show three or four of its tells; a finished identity shows none it didn't choose.

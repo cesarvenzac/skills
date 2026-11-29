@@ -6,7 +6,7 @@
 //   node grab.mjs <url-or-file> [--out plates/home.png] [--viewport 1440x900] [--scale 2]
 //                 [--selector ".hero"] [--clip x,y,w,h] [--full] [--dark] [--wait 800]
 //                 [--hide ".banner,.chat"] [--opaque] [--isolate] [--at 1.2 | --live] [--brand]
-//                 [--css "rules"] [--files "css=path"] [--prepare steps.mjs] [--ready "css"]
+//                 [--css "rules"] [--files "css=path"] [--prepare steps.mjs] [--ready "css"] [--words]
 //
 // The last four put the product in a state worth showing first (see prepare() in lib.mjs).
 //
@@ -15,15 +15,18 @@
 // left out too. --opaque keeps the page behind it. --isolate takes off the transforms that scale,
 // turn or clip it (an app drawn at 0.8 inside an artboard), so it's grabbed at its own size.
 //
+// --words writes every word on the page (or the element) to <out>.words.txt, labels marked, and
+// warns about the labels that make work look generated (references/slop.md).
+//
 // Animations are held still before the picture: entrances finished, loops at their start, or
 // everything at --at seconds. --live leaves them running (and --wait is then the only control).
 
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ensureDir, fail, holdStill, launch, parseArgs, parseSize, preferDark, prepare, settle, show, usage } from "./lib.mjs";
+import { ensureDir, fail, holdStill, launch, parseArgs, parseSize, preferDark, prepare, readWords, settle, show, usage } from "./lib.mjs";
 
-const args = parseArgs(process.argv.slice(2), ["full", "dark", "brand", "headed", "keep-banners", "opaque", "isolate", "live"]);
+const args = parseArgs(process.argv.slice(2), ["full", "dark", "brand", "headed", "keep-banners", "opaque", "isolate", "live", "words"]);
 const target = args._[0];
 if (!target) usage(import.meta.url);
 
@@ -117,6 +120,14 @@ try {
   }
   const size = await page.evaluate(() => ({ w: innerWidth, h: document.documentElement.scrollHeight }));
   console.log(`plate  ${show(out)}  (${args.selector ? (args.opaque ? "element" : "element, cut out: show it as .plate.cutout") : args.clip ? `clip ${args.clip}` : args.full ? `full page, ${size.w}×${size.h}` : `${viewport.width}×${viewport.height}`} at ${scale}×)`);
+
+  if (args.words) {
+    const read = await (args.selector ? page.locator(args.selector).first() : page.locator("body")).evaluate(readWords);
+    const file = out.replace(/\.png$/i, "") + ".words.txt";
+    fs.writeFileSync(file, read.blocks.map((b) => `${(b.label ? "label" : `${b.size}px`).padStart(6)}  ${b.text}${b.kind ? `   ← ${b.kind}` : ""}`).join("\n") + "\n");
+    console.log(`words  ${show(file)}  (every word on it: ask of each line who needs it)`);
+    for (const warning of read.warnings) console.log(`  ! ${warning}`);
+  }
 
   if (args.brand) {
     const brand = await page.evaluate(readBrand);

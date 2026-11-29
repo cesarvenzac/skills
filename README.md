@@ -8,9 +8,12 @@ other agents that read it.
 | Skill | What it does |
 | --- | --- |
 | [showcase](skills/showcase) | Renders existing work (a brand, a product, a site, a design) into studio-grade images and videos without changing it: boards of everything a brand has made, single frames, close-ups, montages in hard cuts, and walkthroughs of the live product filmed with [Closeup](https://cesarvenzac.com/closeup). |
-| [identity](skills/identity) | Designs a brand identity system, or evolves one: a graphic idea from what the product does, an atom, a palette, type, a dozen finished applications, a board, the identity in motion, tokens and a brand book. |
+| [identity](skills/identity) | Designs a brand identity system, evolves one, or refines one made before: a graphic idea from what the product does, an atom, a palette, type, a dozen finished applications, a board, the identity in motion, tokens and a brand book. |
+| [unslop](skills/unslop) | Finds and cuts AI slop from visual work (a site, a deck, a board, an identity, launch images): eyebrow labels, invented codes and years, pills, cards round everything, gradients, glass, fake chrome, generated taglines. Reads it cold, cuts from the source, shows before and after. |
 
-The two work together: identity designs the brand, showcase presents the work in it.
+They work together: identity designs the brand, showcase presents the work in it, and unslop takes
+out what nobody decided. The first two carry unslop's list of tells and check their own work
+against it.
 
 ### Made with showcase
 
@@ -58,6 +61,7 @@ compression is drawn as short bars merging into long ones.
 /plugin marketplace add cesarvenzac/skills
 /plugin install showcase@cesarvenzac
 /plugin install identity@cesarvenzac
+/plugin install unslop@cesarvenzac
 ```
 
 **Any agent that reads Agent Skills** (Claude Code, Codex, Cursor and others), with the
@@ -70,8 +74,9 @@ npx skills add cesarvenzac/skills
 **By hand**: copy a skill's folder into `~/.claude/skills/` (for you) or `.claude/skills/` (for
 one project).
 
-**Claude.ai**: zip a skill's folder and upload it as a custom skill in Settings. Both skills run a
-browser to render, so they need an environment that can run Chromium.
+**Claude.ai**: zip a skill's folder and upload it as a custom skill in Settings. The skills run a
+browser to render, so they need an environment that can run Chromium (unslop can work from pictures
+alone).
 
 ## Make one
 

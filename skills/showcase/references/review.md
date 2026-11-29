@@ -35,12 +35,14 @@ most good series take three.
   frame inside a frame (an element's own border inside the plate's).
 - **Flat and honest.** No shadows, glows, gradients, devices or tilts the series didn't choose.
 
-## Tells of template work
+## Slop
 
-A whole page shrunk into a frame; UI too small to read; an empty product; mockup devices and 3D
-tilts for no reason; gradients and glows that aren't the brand's; invented taglines, motifs or
-colours; labels that say nothing; italic emphasis; borders round everything; lorem ipsum,
-placeholder avatars, invented numbers. Take out any you find.
+Go through `slop.md` on every frame, keeping in mind what's the brand's own (`brand.json`, its
+site, its product): that stays. What the series added (the frame, the field, captions, labels,
+words) has to pass. Read `out/_words.txt` and ask of every line you added who needs it. Then get a
+cold read: where you can start a subagent, give it only `out/_sheet.png`, the full-size stills,
+`out/_words.txt` and `slop.md`, and ask for every tell with where it is. Cut what it finds that
+isn't the brand's own.
 
 ## Saying what's done
 

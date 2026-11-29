@@ -120,7 +120,10 @@ node "$SKILL/scripts/shoot.mjs" showcase/set.html --only board    # one shot (th
 
 Then **look**: open `out/_sheet.png` (the whole series at the size a feed shows it), then each shot
 at full size, and go through `references/review.md`. Fix every warning (`soft:` plates, fonts that
-fell back). Change the set, shoot again. At least two passes; the first is never the one to keep.
+fell back, and the labels it flags: eyebrows, codes, years). Read `out/_words.txt`, every word in the
+series in one file: what the brand says stays, what you added must be needed (`references/slop.md`).
+Change the set, shoot again. At least two passes; the first is never the one to keep. Then a cold
+read by fresh eyes (review.md, "Slop").
 
 ## 8. Film
 
@@ -157,7 +160,8 @@ lead image if the session can show files. If a check in `review.md` still fails,
 ## Files
 
 - `scripts/grab.mjs`: plates and brand facts from a URL or a file, in any state.
-- `scripts/shoot.mjs`: every `[data-shot]` as a still at 2×, a contact sheet, warnings.
+- `scripts/shoot.mjs`: every `[data-shot]` as a still at 2×, a contact sheet, every word in
+  `_words.txt`, warnings.
 - `scripts/montage.mjs`: stills and clips cut into one film of hard cuts.
 - `scripts/film.mjs`: a shot, or a live page laid into a shot, filmed with Closeup; ffmpeg finish.
 - `assets/set.html`: the set to start from. `assets/set.css`: the kit (sizes, fields, plates,
@@ -166,3 +170,4 @@ lead image if the session can show files. If a check in `review.md` still fails,
 - `references/shots.md`: every composition, with markup.
 - `references/motion.md`: montage, walkthroughs, loops, reveals, moves, timing. Read before filming.
 - `references/review.md`: what to check before handing over.
+- `references/slop.md`: what makes work look generated, and how to look for it.

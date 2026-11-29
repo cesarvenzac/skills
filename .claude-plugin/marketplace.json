@@ -41,7 +41,7 @@
       "skills": [
         "./skills/identity"
       ],
-      "description": "Designs a brand identity system, or evolves one: the graphic idea from what the product does, the atom, palette, type, applications, a board, the identity in motion, tokens and a brand book.",
+      "description": "Designs a brand identity system, evolves one, or refines one made before: the graphic idea from what the product does, the atom, palette, type, applications, a board, the identity in motion, tokens and a brand book.",
       "author": {
         "name": "César Venzac",
         "url": "https://cesarvenzac.com"
@@ -58,6 +58,32 @@
         "logo",
         "guidelines",
         "posters"
+      ]
+    },
+    {
+      "name": "unslop",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/unslop"
+      ],
+      "description": "Finds and cuts AI slop from visual work: eyebrow labels, invented codes and years, pills, cards round everything, gradients, glass, fake chrome, generated taglines. Reads the work cold, cuts from the source, shows before and after.",
+      "author": {
+        "name": "César Venzac",
+        "url": "https://cesarvenzac.com"
+      },
+      "homepage": "https://github.com/cesarvenzac/skills/tree/main/skills/unslop",
+      "repository": "https://github.com/cesarvenzac/skills",
+      "license": "MIT",
+      "keywords": [
+        "unslop",
+        "slop",
+        "review",
+        "cleanup",
+        "declutter",
+        "design-review",
+        "polish",
+        "playwright"
       ]
     }
   ]

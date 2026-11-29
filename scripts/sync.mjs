@@ -7,12 +7,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const SHARED = {
-  "scripts/lib.mjs": ["showcase", "identity"],
-  "scripts/grab.mjs": ["showcase", "identity"],
-  "scripts/shoot.mjs": ["showcase", "identity"],
+  "scripts/lib.mjs": ["showcase", "identity", "unslop"],
+  "scripts/grab.mjs": ["showcase", "identity", "unslop"],
+  "scripts/shoot.mjs": ["showcase", "identity", "unslop"],
   "scripts/montage.mjs": ["showcase", "identity"],
   "scripts/film.mjs": ["showcase", "identity"],
   "assets/set.css": ["showcase", "identity"],
+  "references/slop.md": ["showcase", "identity", "unslop"],
 };
 
 export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");

@@ -256,3 +256,72 @@ export function parseSize(value, fallback) {
   if (!match) fail(`A size is written WIDTHxHEIGHT, like 1440x900: got "${value}"`);
   return { width: +match[1], height: +match[2] };
 }
+
+/**
+ * Runs in the page (pass it to evaluate) on a shot or a whole page: every block of text on it in
+ * reading order, with its size, and the label tells that make work look generated (slop.md §1): a
+ * small line in capitals set over a headline, a code or serial, a year stamped, tags strung together
+ * with dots. Returns { blocks: [{ text, size, label, kind, frame }], warnings }.
+ */
+export function readWords(root) {
+  const rootBox = root.getBoundingClientRect();
+  const found = new Map();
+  const tiles = [...root.querySelectorAll(".tile")]; // on a board, words are read tile by tile
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!node.textContent.trim()) continue;
+    const parent = node.parentElement;
+    if (!parent || parent.closest("script, style, noscript, template, title")) continue;
+    const style = getComputedStyle(parent);
+    if (style.visibility === "hidden" || style.opacity === "0" || !parent.getClientRects().length) continue;
+    // A block of text: the nearest box that isn't inline (an SVG's text is its own).
+    let block = parent.closest("svg") ? parent.closest("text") ?? parent : parent;
+    while (block !== root && !block.closest("svg") && getComputedStyle(block).display.startsWith("inline") && block.parentElement) block = block.parentElement;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (r.right < rootBox.left || r.left > rootBox.right || r.bottom < rootBox.top || r.top > rootBox.bottom) continue;
+    const entry = found.get(block) ?? { parts: [], size: 0, caps: true, box: null, frame: tiles.indexOf(block.closest(".tile")) };
+    const upper = style.textTransform === "uppercase";
+    entry.parts.push(upper ? node.textContent.toUpperCase() : node.textContent);
+    entry.size = Math.max(entry.size, parseFloat(style.fontSize) || 0);
+    if (!upper && node.textContent !== node.textContent.toUpperCase()) entry.caps = false;
+    entry.box = entry.box ? { left: Math.min(entry.box.left, r.left), top: Math.min(entry.box.top, r.top), right: Math.max(entry.box.right, r.right), bottom: Math.max(entry.box.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    found.set(block, entry);
+  }
+
+  // A label: a short line in small capitals. Small against the frame, not against its neighbours.
+  const small = Math.max(16, 0.025 * Math.min(rootBox.width, rootBox.height, 1440));
+  const blocks = [...found.values()]
+    .map((b) => ({ text: b.parts.join("").replace(/\s+/g, " ").trim(), size: Math.round(b.size), box: b.box, caps: b.caps, frame: b.frame }))
+    .filter((b) => b.text)
+    .map((b) => ({ ...b, label: b.caps && /\p{L}.*\p{L}/u.test(b.text) && b.size <= small && b.text.length <= 60 }))
+    .sort((a, b) => a.frame - b.frame || a.box.top - b.box.top || a.box.left - b.box.left);
+
+  const warnings = [];
+  const quote = (text) => `"${text.length > 34 ? text.slice(0, 33) + "…" : text}"`;
+  for (const b of blocks.filter((b) => b.label)) {
+    const over = blocks.find((h) => {
+      // Over a number, a label is its name ("BEFORE" over 412 MB): that one a reader needs.
+      if (h === b || h.label || h.size < 2 * b.size || /^[-+−$€£]?[\d\s.,:%×]+\s*\p{L}{0,5}$/u.test(h.text)) return false;
+      const gap = h.box.top - b.box.bottom;
+      if (gap < -0.1 * h.size || gap > 1.6 * h.size) return false;
+      const left = Math.abs(b.box.left - h.box.left) <= 0.6 * h.size;
+      const centred = Math.abs((b.box.left + b.box.right) / 2 - (h.box.left + h.box.right) / 2) <= 0.3 * h.size;
+      return left || centred;
+    });
+    const code = /(?<![#\w])(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{4,}\b|\b(?:INV|NO|N°|REF|ID|FIG|FIGURE|SN|LOT|BATCH)\.?\s?#?\d|[·.•]{4,}/;
+    const year = /\b(?:19|20)\d\d\b/;
+    const strung = (b.text.match(/\s[·•|/—–]\s/g) ?? []).length >= 2;
+    b.kind = over ? "eyebrow" : code.test(b.text) ? "a code" : year.test(b.text) ? "a year" : strung ? "tags strung" : null;
+    const say = {
+      eyebrow: () => `eyebrow: ${quote(b.text)} over ${quote(over.text)}. Cut it; if it says something a reader needs, say it in the line, the lede or the button`,
+      "a code": () => `${quote(b.text)} reads like a code, serial or reference number. Real and needed? Otherwise it's decoration: cut it`,
+      "a year": () => `${quote(b.text)} stamps a year. Keep a date only when it's the news (an event, a release)`,
+      "tags strung": () => `${quote(b.text)} strings tags together. One fact a viewer needs, or nothing`,
+    };
+    if (b.kind) warnings.push(`${say[b.kind]()} (slop.md §1)`);
+  }
+  return { blocks: blocks.map(({ text, size, label, kind, frame }) => ({ text, size, label, kind, frame })), warnings: warnings.slice(0, 10) };
+}

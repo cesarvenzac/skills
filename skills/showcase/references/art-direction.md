@@ -88,8 +88,12 @@ A board shows the whole body of work in one picture, the way studios post an ide
 - The brand's own words: its tagline, headings from its site, its product's copy. Don't write new
   taglines; if the user asks for launch copy, write it in the brand's voice and say it's new.
 - Few: three to seven words in a frame, in the brand's display face, light to medium weight, big.
-- Captions, if any: the project's name and what the frame shows, small, at the margin.
-- Labels (`.label`) only for facts: a version, a date, a file name.
+- Captions: rarely. A frame that needs one to be understood usually needs a closer crop; what it
+  shows goes in the post's text. If one goes in, it says what the frame shows, small, at the margin,
+  not a tagline in one corner and a URL in the other.
+- Labels (`.label`): almost never. Only where a viewer needs one to read the work (a number's name,
+  the file a tool is working on), and never over a headline. Captions in every corner and labels
+  made up to look technical are the commonest tell of generated work (`slop.md` §1).
 
 ## 7. Composition
 
@@ -114,9 +118,5 @@ brand itself is printed or warm. Real photographs only, the brand's own.
 
 ## 10. Tells of template work
 
-- a whole page shrunk into a frame; UI too small to read; an empty product;
-- mockup devices, floating 3D screens and tilts for no reason;
-- gradients, glows and shadows behind the work that aren't the brand's;
-- colours, motifs or taglines the brand doesn't have;
-- pills and labels that say nothing; italic emphasis; borders round everything;
-- lorem ipsum, placeholder avatars, invented numbers.
+`slop.md` lists what makes work look generated and how to look for it. In a showcase the brand's
+own is never slop; everything the series adds round it is held to that list.

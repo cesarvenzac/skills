@@ -128,11 +128,12 @@ export function rays(target, { from = [0.08, 0.5], to = [[1.05, -0.15], [1.05, 1
 }
 
 /**
- * A strand: particles scattered along a smooth path, thick at its core, thinning out, a few of
- * them labelled with a value: data, cells, signal. `path` is a list of points the curve passes
+ * A strand: particles scattered along a smooth path, thick at its core, thinning out: data, cells,
+ * signal. `values` (real ones, as strings) are tagged along it, evenly; none by default, because
+ * numbers made up to look like data are decoration. `path` is a list of points the curve passes
  * through. With `grow` (seconds), it unravels from its end and regrows along the path, a loop.
  */
-export function strand(target, { path = [[0, 0.9], [0.35, 0.65], [0.6, 0.35], [1, 0.12]], count = 420, spread = 0.035, sizes = [1.5, 5], colors = ["currentColor"], labels = 8, labelColor = "currentColor", font = "var(--font-mono, monospace)", seed = 7, grow = 0 } = {}) {
+export function strand(target, { path = [[0, 0.9], [0.35, 0.65], [0.6, 0.35], [1, 0.12]], count = 420, spread = 0.035, sizes = [1.5, 5], colors = ["currentColor"], values = [], labelColor = "currentColor", font = "var(--font-mono, monospace)", seed = 7, grow = 0 } = {}) {
   const { svg, w, h, at } = canvas(target);
   const rand = random(seed);
   const pts = path.map(at);
@@ -151,10 +152,10 @@ export function strand(target, { path = [[0, 0.9], [0.35, 0.65], [0.6, 0.35], [1
     made.push([t, dot]);
   }
   const marks = add(svg, "g", { "font-family": font, "font-size": Math.max(9, s * 0.016), fill: labelColor });
-  for (let i = 0; i < labels; i++) {
-    const t = (i + 0.5) / labels;
+  for (const [i, value] of values.entries()) {
+    const t = (i + 0.5) / values.length;
     const [x, y] = curve(t);
-    const text = (0.05 + rand() * 0.9).toFixed(2);
+    const text = String(value);
     const pad = s * 0.006;
     const fs = Math.max(9, s * 0.016);
     const box = add(marks, "rect", { x: x + s * 0.012, y: y - fs * 0.8 - pad, width: fs * 0.62 * text.length + 2 * pad, height: fs + 2 * pad, fill: "none", stroke: labelColor, "stroke-width": 1 });

@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // (Shared by the skills in this repository: edit it in shared/ at the root, then run node scripts/sync.mjs.)
 // Shoots a set: every [data-shot] element of an HTML page saved as an image at `scale` times its
-// CSS size, plus a contact sheet of them all at the size a feed shows them, for review. Warns
-// about what spoils a still: a plate shown larger than its pixels, a font that fell back.
+// CSS size, plus a contact sheet of them all at the size a feed shows them, for review, and every
+// word on them in one file (_words.txt), to read the copy and the labels in one go. Warns about
+// what spoils a still: a plate shown larger than its pixels, a font that fell back, text cut or
+// overlapping, and labels that make work look generated (a line in capitals over a headline, a
+// serial nobody needs, a year stamped: references/slop.md).
 //
 //   node shoot.mjs showcase/set.html [--out showcase/out] [--scale 2] [--only hero,detail]
 //                  [--at 1.2] [--format png|jpeg] [--quality 92] [--dark] [--no-sheet]
@@ -12,7 +15,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ensureDir, fail, holdStill, launch, parseArgs, serve, settle, show, usage } from "./lib.mjs";
+import { ensureDir, fail, holdStill, launch, parseArgs, readWords, serve, settle, show, usage } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["dark", "headed", "no-sheet"]);
 const set = args._[0] && path.resolve(args._[0]);
@@ -47,6 +50,12 @@ try {
   if (!shots.length) fail(`${path.basename(set)} has no [data-shot] elements`);
 
   const made = [];
+  // Every shot's words, kept between runs so --only rewrites just its own.
+  const wordsFile = path.join(outDir, "_words.json");
+  let words = {};
+  try {
+    words = JSON.parse(fs.readFileSync(wordsFile, "utf8"));
+  } catch {}
   for (const shot of shots) {
     if (only && !only.has(shot.id)) continue;
     if (shot.slot && !only) {
@@ -55,11 +64,25 @@ try {
     }
     const element = page.locator("[data-shot]").nth(shot.index);
     const report = await element.evaluate(inspect, scale);
+    const read = await element.evaluate(readWords);
+    words[shot.id] = read.blocks;
+    report.warnings.push(...read.warnings);
     const file = path.join(outDir, `${shot.id}.${format === "jpeg" ? "jpg" : "png"}`);
     await element.screenshot({ path: file, type: format, ...(format === "jpeg" ? { quality: Number(args.quality ?? 92) } : {}), animations: "allow", scale: "device" });
     made.push({ ...shot, file, ...report });
     console.log(`shot   ${show(file)}  ${report.width * scale}×${report.height * scale}`);
     for (const warning of report.warnings) console.log(`  ! ${warning}`);
+  }
+
+  if (made.length) {
+    fs.writeFileSync(wordsFile, JSON.stringify(words));
+    const listing = shots
+      .filter((shot) => words[shot.id]?.length)
+      .map((shot) => [shot.id, ...wordLines(words[shot.id])].join("\n"))
+      .join("\n\n");
+    const file = path.join(outDir, "_words.txt");
+    fs.writeFileSync(file, listing + "\n");
+    console.log(`words  ${show(file)}  (every word in the series: ask of each line who needs it)`);
   }
 
   if (!args["no-sheet"] && made.length) {
@@ -180,6 +203,14 @@ function inspect(shot, scale) {
     }
     return [...new Set(found)].slice(0, 12);
   }
+}
+
+/** A shot's words, one block a line (a blank line between a board's tiles), labels and tells marked. */
+function wordLines(blocks) {
+  return blocks.flatMap((b, i) => [
+    ...(i && b.frame !== blocks[i - 1].frame ? [""] : []),
+    `  ${(b.label ? "label" : `${b.size}px`).padStart(6)}  ${b.text}${b.kind ? `   ← ${b.kind}` : ""}`,
+  ]);
 }
 
 /** Every shot side by side at the size a feed shows one (about 560px wide), on neutral grey. */

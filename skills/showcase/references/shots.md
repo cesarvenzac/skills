@@ -131,8 +131,8 @@ frame at all, for marks and illustrations.
 
 ## Parts and type
 
-- `.label` (mono capitals for facts: a version, a date; `--label` for its colour), `.rule`
-  (`.dashed`), `.hair` (a hairline box), `.lines` (a hairline grid). (`.nav` and `.btn` are for
+- `.label` (mono capitals, only where a viewer needs one: a number's name, a file name; `--label`
+  for its colour), `.rule` (`.dashed`), `.hair` (a hairline box), `.lines` (a hairline grid). (`.nav` and `.btn` are for
   drawing applications, which is the identity skill's work.)
 - `.headline` (`--size`, `--measure` in ch, `--leading`), `.lede`, `.meta`, `.wordmark`, `.mono`.
 - `.pin-tl` `.pin-tr` `.pin-bl` `.pin-br`: at a corner, the margin in.
