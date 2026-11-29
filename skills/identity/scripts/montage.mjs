@@ -16,7 +16,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { ensureDir, fail, hasFfmpeg, parseArgs, parseSize, show, usage } from "./lib.mjs";
+import { ensureDir, fail, hasFfmpeg, parseArgs, parseSize, show, strip, usage } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["gif"]);
 if (!args._.length) usage(import.meta.url);
@@ -63,6 +63,8 @@ execFileSync("ffmpeg", ["-v", "error", "-y", ...inputs, "-filter_complex", filte
 const seconds = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { encoding: "utf8" }));
 console.log(`video  ${show(out)}  (${W}×${H}, ${cuts.length} cuts, ${seconds.toFixed(2)}s)`);
 if (seconds > 4.5 && cuts.every((c) => !c.video)) console.log(`  ! ${seconds.toFixed(1)}s of stills: a montage reads best at 2 to 4 (8 to 12 cuts at 0.3 s). Drop the weakest frames.`);
+
+console.log(`strip  ${show(strip(out))}  (12 frames, evenly spaced)`);
 
 if (args.gif) {
   const gif = out.replace(/\.mp4$/i, ".gif");

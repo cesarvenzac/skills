@@ -172,6 +172,8 @@ function inspect(shot, scale) {
       }
       const { frame, box: v } = visible(el);
       const cut = { left: (v.left - m.left) / m.width, right: (m.right - v.right) / m.width, top: (v.top - m.top) / m.height, bottom: (m.bottom - v.bottom) / m.height };
+      // Cut a little on three or four sides is a picture overscanned to fill its frame, on purpose.
+      if (Object.values(cut).filter((share) => share > 0.005).length >= 3) continue;
       for (const [side, share] of Object.entries(cut)) {
         if (share > 0.005 && share < 0.12) found.push(`${label(el)} is cut by ${(share * 100).toFixed(1)}% at the ${side} of ${where(frame)}: run it off by 15% or more, or keep it inside`);
       }

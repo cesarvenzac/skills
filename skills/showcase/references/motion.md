@@ -179,7 +179,9 @@ A JSON file, its points written so you never compute pixels:
 
 ## 8. Checking a film
 
-Look at it before handing it over. Pull frames and read them:
+Look at it before handing it over. film.mjs and montage.mjs write a strip of 12 frames, evenly
+spaced, beside every film (`walk.strip.png`): open it first. Every frame should be a good still;
+dead holds, clutter and drift show at once. For a closer look, pull single frames:
 
 ```sh
 ffmpeg -v error -ss 0 -i out/walk.mp4 -frames:v 1 out/_check-0.png

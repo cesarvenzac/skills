@@ -166,6 +166,17 @@ A collage (`.c-collage`) places tiles by hand in percent of the picture (`--x`, 
   sweeping), filmed from a shot of its own (a `loop` shot, not the brand book's atom page):
   `node "$SKILL/scripts/film.mjs" brand/set.html --shot loop --seconds 6 --loop`. Every animation's
   period must divide the film's length; its time 0 is the still.
+- **The mark in motion** is judged harder than anything else, because it's the most watched:
+  - One motion that tells the idea, on paths you could draw by hand: the mark comes apart the way
+    the product works and comes back. Not a field of random pieces.
+  - The mark whole on the first and last frames (the thumbnail and the loop's joint), held at most
+    about 0.6 s in all. The rest of the length is motion: dead holds read as a still that stalled.
+  - Centred and large (about 40 percent of the frame's width), alone on its field.
+  - Flat colours. No translucency, no pieces sliding over one another except at the instant they
+    merge, nothing faded in behind.
+  - Ease in and out for travel; a firm settle (a slight overshoot at most) where pieces land.
+  - Check it on the strip film.mjs writes beside it (`loop.strip.png`, 12 frames): every frame should
+    be a good still. A muddle in the middle frames is the usual failure.
 - Motion that keeps its drawing: don't `scale` a pill or a rounded cell (its ends squash into
   ellipses): move it, or animate the `stroke-width` of a round-capped `<line>`, or the cells' own
   attributes. Where moving pieces overlap, lay a solid copy of the shape at rest underneath to hide

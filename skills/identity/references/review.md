@@ -31,6 +31,12 @@ Fix, shoot again. Two passes at least; the first is never the one to keep.
   edge or overlapping other text, pictures cut by only a little, an `<svg>` fallen back to 150 px.
   It can't see everything (letters drawn as SVG, icons crowding each other): look too.
 
+## Motion
+
+Open each film's strip (`*.strip.png`, 12 frames evenly spaced) before watching it. The mark is
+whole and centred at the ends and never held long; each frame is a clean still (no translucent
+overlaps, no clutter); the motion says the idea. Then watch it at full size, looping, twice.
+
 ## Tells of template work
 
 From `art-direction.md` §11: decorative pills and tags, empty labels, numbered sections; italics

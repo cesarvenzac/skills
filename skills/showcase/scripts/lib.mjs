@@ -224,6 +224,17 @@ export function show(file) {
   return rel.startsWith("..") ? file : rel;
 }
 
+/**
+ * Twelve frames of a film, evenly spaced, on one sheet: how a film is reviewed at a glance. Every
+ * frame should be a good still on its own; dead holds, clutter and drift show at once.
+ */
+export function strip(film) {
+  const sheet = film.replace(/\.mp4$/i, "") + ".strip.png";
+  const seconds = Number(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 "${film}"`, { encoding: "utf8" }));
+  execSync(`ffmpeg -v error -y -i "${film}" -vf "fps=${12 / seconds},scale=480:-2:flags=lanczos,tile=4x3:padding=6:color=0x3a3a3a" -frames:v 1 "${sheet}"`);
+  return sheet;
+}
+
 export const ensureDir = (dir) => fs.mkdirSync(dir, { recursive: true });
 
 /** Where a downloaded copy of a package is kept between runs. */

@@ -27,7 +27,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { cacheDir, contentType, ensureDir, fail, hasFfmpeg, holdStill, launch, parseArgs, parseSize, preferDark, prepare, serve, settle, show, usage } from "./lib.mjs";
+import { cacheDir, contentType, ensureDir, fail, hasFfmpeg, holdStill, launch, parseArgs, parseSize, preferDark, prepare, serve, settle, show, strip, usage } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["loop", "gif", "webm", "cursor", "no-cursor", "dark", "headed", "keep-raw"]);
 const target = args._[0];
@@ -457,6 +457,7 @@ async function layInto(raw, take) {
 }
 
 function extras(take) {
+  console.log(`strip  ${show(strip(out))}  (12 frames, evenly spaced: look at this first)`);
   if (args.poster !== undefined) {
     const poster = out.replace(/\.mp4$/i, ".poster.png");
     ffmpeg("-ss", String(Number(args.poster) || 0), "-i", out, "-frames:v", "1", poster);
