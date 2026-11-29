@@ -228,8 +228,7 @@ export function show(file) {
  * Twelve frames of a film, evenly spaced, on one sheet: how a film is reviewed at a glance. Every
  * frame should be a good still on its own; dead holds, clutter and drift show at once.
  */
-export function strip(film) {
-  const sheet = film.replace(/\.mp4$/i, "") + ".strip.png";
+export function strip(film, sheet = film.replace(/\.\w+$/, "") + ".strip.png") {
   const seconds = Number(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 "${film}"`, { encoding: "utf8" }));
   execSync(`ffmpeg -v error -y -i "${film}" -vf "fps=${12 / seconds},scale=480:-2:flags=lanczos,tile=4x3:padding=6:color=0x3a3a3a" -frames:v 1 "${sheet}"`);
   return sheet;
@@ -317,7 +316,7 @@ export function readWords(root) {
     b.kind = over ? "eyebrow" : code.test(b.text) ? "a code" : year.test(b.text) ? "a year" : strung ? "tags strung" : null;
     const say = {
       eyebrow: () => `eyebrow: ${quote(b.text)} over ${quote(over.text)}. Cut it; if it says something a reader needs, say it in the line, the lede or the button`,
-      "a code": () => `${quote(b.text)} reads like a code, serial or reference number. Real and needed? Otherwise it's decoration: cut it`,
+      "a code": () => `${quote(b.text)} reads like a code, serial or reference number. If the product doesn't show it, it's decoration: cut it`,
       "a year": () => `${quote(b.text)} stamps a year. Keep a date only when it's the news (an event, a release)`,
       "tags strung": () => `${quote(b.text)} strings tags together. One fact a viewer needs, or nothing`,
     };
