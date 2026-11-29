@@ -29,10 +29,12 @@
   --accent: #ff5a1f; /* its loudest colour */
   --accent-2: #3e5cff; /* a second colour */
   --accent-3: #9bd36b; /* a third, if the brand has one */
-  /* Text on the dark and on the accents: derived from the brand's dark unless set. */
-  --night-ink: color-mix(in oklab, var(--night), white 94%);
-  --night-ink-2: color-mix(in oklab, var(--night), white 58%);
-  --accent-ink: var(--ink); /* text on an accent field: set to the brand's (often white) */
+  /* Text on the dark and on each accent, from the palette itself unless set (no colour outside it). */
+  --night-ink: var(--paper);
+  --night-ink-2: color-mix(in oklab, var(--paper), var(--night) 42%);
+  --accent-ink: var(--ink); /* text on the accent: often the paper or white */
+  --accent-2-ink: var(--accent-ink);
+  --accent-3-ink: var(--accent-ink);
   --board: #0d0d0d; /* behind a board's tiles: black, or a mid grey like #7b7b7b */
 
   --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -121,7 +123,9 @@ img, svg, video { display: block; }
 
 .f-flat { background: var(--field); }
 .f-paper { --field: var(--paper); background: var(--paper); }
-.f-accent, .f-accent-2, .f-accent-3 { --ink: var(--accent-ink); --ink-2: color-mix(in oklab, var(--accent-ink) 75%, transparent); }
+.f-accent { --ink: var(--accent-ink); --ink-2: color-mix(in oklab, var(--accent-ink) 75%, transparent); }
+.f-accent-2 { --ink: var(--accent-2-ink); --ink-2: color-mix(in oklab, var(--accent-2-ink) 75%, transparent); }
+.f-accent-3 { --ink: var(--accent-3-ink); --ink-2: color-mix(in oklab, var(--accent-3-ink) 75%, transparent); }
 .f-accent { --field: var(--accent); background: var(--accent); }
 .f-accent-2 { --field: var(--accent-2); background: var(--accent-2); }
 .f-accent-3 { --field: var(--accent-3); background: var(--accent-3); }
@@ -223,12 +227,13 @@ img, svg, video { display: block; }
  *   <section class="shot s-board c-board" style="--cols: 4; --rows: 3">
  *     <div class="canvas">
  *       <div class="tile f-paper" style="grid-column: span 2">…</div> …
- * --bleed (4cqmin) is how far the grid runs past each edge; --gap the gutter between tiles.
+ * --bleed (4: hundredths of the shot's shorter side) is how far the grid runs past each edge;
+ * --gap the gutter between tiles.
  */
 .c-board { background: var(--board); }
 .c-board > .canvas {
   position: absolute;
-  inset: calc(-1 * var(--bleed, 4cqmin));
+  inset: calc(-1 * var(--bleed, 4) * var(--q));
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), 1fr);
   grid-template-rows: repeat(var(--rows, 3), 1fr);
@@ -259,8 +264,8 @@ img, svg, video { display: block; }
 
 /*
  * A tile: one application or one piece of work, its own field and container. On a board, tiles on
- * the outer rows and columns are cut by the picture's edge (--bleed): give those a wider --m, place
- * their content toward the inside, or add .edge-l, .edge-r, .edge-t, .edge-b for the sides the edge
+ * the outer rows and columns are cut by the picture's edge (--bleed): mark the sides it cuts with
+ * .edge-l, .edge-r, .edge-t, .edge-b and put the tile's content in a .safe, the part that shows
  * cuts: the tile's content then sits in its visible part, whole (an artboard, a full-tile picture).
  */
 .tile {
@@ -273,20 +278,30 @@ img, svg, video { display: block; }
   --m: 7cqmin; /* used by the tile's children, so cqmin here is the tile's */
 }
 
-/* On the tile itself, cq units are the shot's: these pad it by exactly the board's bleed. */
-.tile.edge-l { padding-left: var(--bleed, 4cqmin); }
-.tile.edge-r { padding-right: var(--bleed, 4cqmin); }
-.tile.edge-t { padding-top: var(--bleed, 4cqmin); }
-.tile.edge-b { padding-bottom: var(--bleed, 4cqmin); }
+/*
+ * .safe: the part of a tile the picture shows. It fills the tile, less the bleed on each side marked
+ * .edge-*, and is a container of its own: inside it, cq units, --m and the pins measure what shows.
+ *   <div class="tile f-night edge-l edge-t"><div class="safe"> … </div></div>
+ */
+.tile > .safe {
+  position: absolute;
+  inset: var(--safe-t, 0) var(--safe-r, 0) var(--safe-b, 0) var(--safe-l, 0);
+  container-type: size;
+  --m: 7cqmin;
+}
+.tile.edge-l { --safe-l: calc(var(--bleed, 4) * var(--q)); }
+.tile.edge-r { --safe-r: calc(var(--bleed, 4) * var(--q)); }
+.tile.edge-t { --safe-t: calc(var(--bleed, 4) * var(--q)); }
+.tile.edge-b { --safe-b: calc(var(--bleed, 4) * var(--q)); }
 
 /* ── Compositions: one per shot (or per tile) ─────────────────────────────── */
 
 /* Hero: a line on top, the work below it, running off the bottom edge (.center: both centred as a block, nothing running off). */
 .c-hero { display: flex; flex-direction: column; align-items: center; }
 .c-hero.center { justify-content: center; }
-:is(.shot, .tile).c-hero.center > .top { margin-top: 0; }
-:is(.shot, .tile).c-hero > .top { text-align: center; margin-top: calc(var(--m) * 1.25); }
-:is(.shot, .tile).c-hero > .plate { width: var(--plate-w, 78cqw); flex: none; margin-top: calc(var(--m) * 0.9); }
+:is(.shot, .tile, .safe).c-hero.center > .top { margin-top: 0; }
+:is(.shot, .tile, .safe).c-hero > .top { text-align: center; margin-top: calc(var(--m) * 1.25); }
+:is(.shot, .tile, .safe).c-hero > .plate { width: var(--plate-w, 78cqw); flex: none; margin-top: calc(var(--m) * 0.9); }
 
 /* Float: the work whole, in the middle, with room round it. */
 .c-float { display: grid; place-items: center; }
@@ -345,12 +360,12 @@ img, svg, video { display: block; }
  * an edge with .art.bleed.
  */
 .c-poster { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
-/* :is(.shot, .tile) so these outrank the type rules' own margin: 0 further down. */
-:is(.shot, .tile).c-poster > * { margin-inline: var(--m); }
-:is(.shot, .tile).c-poster > :first-child { margin-top: var(--m); }
-:is(.shot, .tile).c-poster > :last-child { margin-bottom: var(--m); }
-:is(.shot, .tile).c-poster > .art { align-self: stretch; flex: 1; position: relative; margin-block: var(--m); }
-:is(.shot, .tile).c-poster > .art.bleed { margin-inline: 0; margin-bottom: 0; }
+/* :is(.shot, .tile, .safe) so these outrank the type rules' own margin: 0 further down. */
+:is(.shot, .tile, .safe).c-poster > * { margin-inline: var(--m); }
+:is(.shot, .tile, .safe).c-poster > :first-child { margin-top: var(--m); }
+:is(.shot, .tile, .safe).c-poster > :last-child { margin-bottom: var(--m); }
+:is(.shot, .tile, .safe).c-poster > .art { align-self: stretch; flex: 1; position: relative; margin-block: var(--m); }
+:is(.shot, .tile, .safe).c-poster > .art.bleed { margin-inline: 0; margin-bottom: 0; }
 
 /* Lockup: the mark alone, in the middle. */
 .c-lockup { display: grid; place-items: center; }
@@ -400,9 +415,11 @@ img, svg, video { display: block; }
 .btn.outline { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* A small label in mono capitals: a version, a figure number, a date, a file name. Real ones. */
+/* Never under --label-min (12px): in a small board tile, 1.7cqmin is unreadable. For one size across
+   tiles of different sizes, set --size from the shot: calc(1.4 * var(--q)). */
 .label {
   font-family: var(--font-mono);
-  font-size: var(--size, 1.7cqmin);
+  font-size: max(var(--size, 1.7cqmin), var(--label-min, 12px));
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.2;

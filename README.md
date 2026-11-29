@@ -29,6 +29,27 @@ product.
 
 ![Brume's Video to GIF comparison, large, on its periwinkle](docs/showcase/brume-detail.jpg)
 
+### Made with identity
+
+The same two products, evolved by an agent given only the identity skill and "keep the name and
+the mark, make it a real system". Each identity grows out of its own mark.
+
+**Deisk**, "everything on one grid, in cells, and what waits steps forward": the D's eased cells
+draw the icons, the charts and the waitlist, and one amber cell means "waits for you".
+
+![Deisk's idea page: the D on its seven-by-seven grid, one amber cell stepping out](docs/identity/deisk-idea.jpg)
+
+![Deisk's identity board: poster, web hero, icons drawn in cells, agents post, invitation, visits counted in cells](docs/identity/deisk-board.jpg)
+
+![Deisk's mark breaking into cells and stepping back together, the amber cell last](docs/identity/deisk-loop.gif)
+
+**Brume**, "mist, settling into lines": the three bars become an alphabet, icons and fields, and
+compression is drawn as short bars merging into long ones.
+
+![Brume's cover: its name in the settling bar alphabet, in the five mist colours](docs/identity/brume-cover.jpg)
+
+![Brume's identity board: the bar alphabet, a web hero, the compressor card, tool icons in bars, the Pro key](docs/identity/brume-board.jpg)
+
 ## Install
 
 **Claude Code**, as a plugin marketplace (each skill installs on its own):

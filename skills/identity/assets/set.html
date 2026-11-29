@@ -75,10 +75,12 @@
 
 <section data-shot="board" class="shot s-board c-board" style="--cols: 4; --rows: 3">
   <div class="canvas">
-    <!-- Tiles on the board's edge are cut by it: their margin (--m) wide enough to keep type clear. -->
-    <div class="tile f-accent c-poster" style="grid-column: span 2; --ink: #fff; --m: 14cqmin">
-      <span class="label" style="--label: #fff">Launch · 2026</span>
-      <h3 class="headline" style="--size: 12cqmin">Three to seven words.</h3>
+    <!-- Tiles on the board's edge are cut by it: mark the cut sides, put the content in a .safe. -->
+    <div class="tile f-accent edge-l edge-t" style="grid-column: span 2; --ink: #fff">
+      <div class="safe c-poster">
+        <span class="label" style="--label: #fff">Launch · 2026</span>
+        <h3 class="headline" style="--size: 12cqmin">Three to seven words.</h3>
+      </div>
     </div>
     <div class="tile f-night"><div class="gen" id="board-strand"></div></div>
     <div class="tile f-paper c-lockup"><svg class="mark" style="--mark-w: 36cqmin; aspect-ratio: 1; color: var(--ink)"><use href="#atom"/></svg></div>

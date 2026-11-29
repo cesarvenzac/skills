@@ -114,7 +114,70 @@ function inspect(shot, scale) {
     if (missing) warnings.push(`font "${family}" isn't available, so a fallback was drawn. Load it (@font-face or Google Fonts) or pick another.`);
   }
   if (box.width % 1 || box.height % 1) warnings.push(`size ${box.width}×${box.height} isn't whole pixels`);
+  warnings.push(...layout(shot));
   return { width: Math.round(box.width), height: Math.round(box.height), warnings };
+
+  // What a look would find: text cut by an edge or on top of other text, pictures cut by an edge
+  // by only a little (bleed by 15% or more, or not at all), an <svg> fallen back to 150px tall.
+  function layout(shot) {
+    const found = [];
+    const shotBox = shot.getBoundingClientRect();
+    const meet = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
+    const visible = (el) => {
+      const frame = el.parentElement?.closest(".safe, .tile, [data-shot]") ?? shot;
+      return { frame, box: meet(frame.getBoundingClientRect(), shotBox) };
+    };
+    const label = (el) => {
+      const img = el.matches("img") ? el : el.classList.contains("plate") ? el.querySelector("img, video") : null;
+      if (img) return `${el.classList.contains("plate") ? "the plate " : ""}${(img.getAttribute("src") ?? "").split("/").pop().slice(0, 40) || "<img>"}`;
+      const text = el.textContent.trim().replace(/\s+/g, " ");
+      return text ? `"${text.length > 28 ? text.slice(0, 27) + "…" : text}"` : `<${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""}>`;
+    };
+    const where = (frame) => (frame === shot ? "the picture" : frame.classList.contains("safe") ? "its tile's visible part" : "its tile");
+
+    const texts = [...shot.querySelectorAll("*")].filter((el) => {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
+      const style = getComputedStyle(el);
+      return style.visibility !== "hidden" && style.display !== "none" && style.opacity !== "0" && el.getClientRects().length;
+    });
+    const boxes = texts.map((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return { el, r: range.getBoundingClientRect() };
+    });
+    for (const { el, r } of boxes) {
+      if (!r.width || !r.height) continue;
+      const { frame, box: v } = visible(el);
+      const out = Math.max(v.left - r.left, r.right - v.right, v.top - r.top, r.bottom - v.bottom);
+      if (out > 2) found.push(`text ${label(el)} is cut by the edge of ${where(frame)} (${Math.round(out)}px out)`);
+    }
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const b = boxes[j];
+        if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        const o = meet(a.r, b.r);
+        const area = Math.max(0, o.right - o.left) * Math.max(0, o.bottom - o.top);
+        const smaller = Math.min(a.r.width * a.r.height, b.r.width * b.r.height);
+        if (smaller && area / smaller > 0.15) found.push(`text ${label(a.el)} overlaps ${label(b.el)}`);
+      }
+    }
+    for (const el of shot.querySelectorAll("img, video, canvas, svg, .plate")) {
+      if (el.closest(".gen") || (el.tagName.toLowerCase() === "svg" && el.parentElement.closest("svg"))) continue;
+      if (el.closest(".plate") && el.closest(".plate") !== el) continue; // the plate speaks for its picture
+      const m = el.getBoundingClientRect();
+      if (m.width < 24 || m.height < 24) continue;
+      if (el.tagName.toLowerCase() === "svg" && Math.round(m.height) === 150 && !el.getAttribute("height") && !el.style.height && getComputedStyle(el).aspectRatio === "auto") {
+        found.push(`${label(el)} is 150px tall, the browser's default: give the <svg> a height or an aspect-ratio`);
+      }
+      const { frame, box: v } = visible(el);
+      const cut = { left: (v.left - m.left) / m.width, right: (m.right - v.right) / m.width, top: (v.top - m.top) / m.height, bottom: (m.bottom - v.bottom) / m.height };
+      for (const [side, share] of Object.entries(cut)) {
+        if (share > 0.005 && share < 0.12) found.push(`${label(el)} is cut by ${(share * 100).toFixed(1)}% at the ${side} of ${where(frame)}: run it off by 15% or more, or keep it inside`);
+      }
+    }
+    return [...new Set(found)].slice(0, 12);
+  }
 }
 
 /** Every shot side by side at the size a feed shows one (about 560px wide), on neutral grey. */

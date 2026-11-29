@@ -33,7 +33,7 @@ A size of your own: set `width`, `height` and `--q` (a hundredth of the shorter 
 `f-flat` (`--field`), `f-paper`, `f-night` (turns ink, lines and rings light), `f-accent`,
 `f-accent-2`, `f-accent-3`: flat fills, set to the brand's own colours in the set's `:root`. That's
 the default for everything. Text on the dark takes `--night-ink` and `--night-ink-2` (derived from
-`--night` unless set); text on an accent takes `--accent-ink`. `.lines` lays a hairline grid over a
+`--paper` unless set); text on each accent takes `--accent-ink`, `--accent-2-ink`, `--accent-3-ink`. `.lines` lays a hairline grid over a
 field and `.dots` a dot grid (`--cell`, `--dot`), when the brand uses one.
 `f-studio`, `f-glow` and `f-mesh` are lit or graded: only when the brand itself looks like that.
 
@@ -69,10 +69,11 @@ its own posts and decks, as tiles on a grid running off every edge.
 ```
 
 `--cols`, `--rows`, `--gap` (1.3cqmin), `--bleed` (4cqmin, how far the grid runs past each edge),
-`--board` (the colour between tiles), `--tile-radius` (0). Tiles on the outside rows and columns
-lose about a tenth to the edge: give them a wider `--m` (`style="--m: 14cqmin"`), place their
-content toward the inside, or add `.edge-l` `.edge-r` `.edge-t` `.edge-b` for the sides the edge cuts,
-so a full-tile picture or artboard sits whole in the visible part. On a tile's own styles (its background, padding), cq units still measure
+`--board` (the colour between tiles), `--tile-radius` (0). `--bleed` is in hundredths of the board's
+shorter side (4). Tiles on the outside rows and columns lose part of themselves to the edge: mark
+the sides it cuts (`.edge-l` `.edge-r` `.edge-t` `.edge-b`) and put the tile's content in a `.safe`,
+the part that shows, so a full-tile picture or artboard sits whole and pins stay clear of the cut:
+`<div class="tile f-paper edge-l edge-t"><div class="safe">…</div></div>`. On a tile's own styles (its background, padding), cq units still measure
 the shot; inside it, they measure the tile.
 
 ## Collage

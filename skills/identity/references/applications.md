@@ -22,7 +22,7 @@ container of its own: inside it, cq units are hundredths of the tile.
 | `s-16x9` | 3840×2160 | brand book pages, web sections, slides |
 | `s-poster` | 2480×3508 | posters |
 | `s-5x6` | 2528×3012 | one application per frame, a tall set |
-| `s-4x5`, `s-1x1`, `s-9x16` | | social posts, stories |
+| `s-4x5` / `s-1x1` / `s-9x16` | 2160×2700 / 2160×2160 / 2160×3840 | social posts, stories |
 
 Fields are flat fills: `f-paper`, `f-night`, `f-accent`, `f-accent-2`, `f-accent-3`, `f-flat`.
 `.lines` adds a hairline grid. Set the brand's tokens in the set's `:root` (see `assets/set.html`),
@@ -105,11 +105,18 @@ Points are shares of the element (`[0, 0]` top left, `[1, 1]` bottom right; beyo
 | `rays(el, …)` | a fan of coloured bands from a point to a segment | `from`, `to` (the segment's ends), `count`, `colors`, `outline`, `sweep` (seconds: a loop) |
 | `strand(el, …)` | particles along a smooth path, a few labelled with values | `path`, `count`, `spread`, `sizes`, `colors`, `labels`, `labelColor`, `seed`, `grow` (seconds: a loop) |
 | `grid(el, …)` | hairline perspective: `floor`, `tunnel`, or `flat` cells | `mode`, `vanish`, `lines`, `depth`, `cell`, `color`, `opacity` |
-| `matrix(el, …)` | a grid of dots, filled or ringed | `cols`, `rows`, `filled` (a share, or `[col, row]` pairs), `color`, `ring`, `seed`, `blink` (seconds) |
+| `matrix(el, …)` | a grid of dots, filled or ringed | `cols`, `rows`, `filled` (a share, or `[col, row]` pairs), `color`, `ring`, `shape` (`circle`, `square`, `rounded`), `seed`, `blink` (seconds) |
+| `cells(el, …)` | a bitmap on a square grid: pixel marks, stepped shapes, charts counted in cells, a drawn alphabet | `bitmap` (rows of characters, `.` empty), `colors` (per character), `style`: `merged` (one shape, every corner eased in and out by `radius`), `tiles`, `rings` (`empty` rings the gaps too), `runs` (each run a pill, single cells dots, `thickness` per row) |
 
 Seeded (the same picture every run); anything that moves is a Web Animation, whole at time 0, so
-stills show it at rest and films play it on the film's clock. When the atom is none of these,
-draw it as inline SVG (and animate it with CSS or `element.animate`) the same way.
+stills show it at rest and films play it on the film's clock. When the atom is none of these, write
+its generator the same way: `canvas(el)` gives an SVG in the element's own pixels and `add(parent,
+name, attrs)` adds to it; keep a glyph table or a bitmap in data, so letters, icons and numbers all
+come from one drawing rule.
+
+Components of your own: a card made a container (`container-type`) has the same catch as a shot:
+its own padding and gap in cq units measure its parent. Size those from the shot (`var(--q)`) or a
+custom property; use cq units only for what's inside it.
 
 ## Board and collage
 
@@ -130,9 +137,21 @@ edge, on black or a mid grey.
 </section>
 ```
 
-`--cols`, `--rows`, `--gap` (1.3cqmin), `--bleed` (4cqmin past each edge), `--board`,
-`--tile-radius` (0). Tiles on the outer rows and columns are cut by the edge: keep their labels and
-type toward the inside. Alternate fields: dark, light, accent.
+`--cols`, `--rows`, `--gap` (1.3cqmin), `--bleed` (4: hundredths of the board's shorter side, past
+each edge), `--board`, `--tile-radius` (0). Alternate fields: dark, light, accent.
+
+Tiles on the outer rows and columns are cut by the edge. Mark the sides it cuts (`.edge-l`,
+`.edge-r`, `.edge-t`, `.edge-b`) and put the tile's content in a `.safe`: the part that shows, a
+container of its own, so pins, margins and cq units inside it measure what the viewer sees:
+
+```html
+<div class="tile f-night edge-l edge-t"><div class="safe">
+  <span class="label pin-tl">Visits · this week</span> …
+</div></div>
+```
+
+Labels never go under 12 px (`--label-min`); to set one size across tiles of different sizes, size
+them from the board: `.label { --size: calc(1.2 * var(--q)); }` in the set's style.
 
 A collage (`.c-collage`) places tiles by hand in percent of the picture (`--x`, `--y`, `--w`, `--h`,
 `--r` to turn one), cards and photographs overlapping: for warm, human, printed brands.
@@ -140,11 +159,16 @@ A collage (`.c-collage`) places tiles by hand in percent of the picture (`--x`, 
 ## The identity in motion
 
 - **Montage**: every application, one after another in hard cuts, 0.25 to 0.4 s each, 2 to 4 s in
-  all, at 60 fps (1920×1080 for X, `--size 3840x2160` for a portfolio). Shoot the applications as
-  16:9 frames, then: `node scripts/montage.mjs out/cover.png out/web.png out/poster.png … --each 0.3`.
+  all (8 to 12 cuts at 0.3 s), at 60 fps (1920×1080 for X, `--size 3840x2160` for a portfolio).
+  Shoot the applications as 16:9 frames, then:
+  `node "$SKILL/scripts/montage.mjs" brand/out/cover.png brand/out/web.png … --each 0.3`.
 - **The atom moving**: a loop of a few seconds, the atom changing state (assembling, filling,
-  sweeping), filmed from a shot of the set:
-  `node scripts/film.mjs brand/set.html --shot atom --seconds 6 --loop`. Every animation's period
-  must divide the film's length; its time 0 is the still.
+  sweeping), filmed from a shot of its own (a `loop` shot, not the brand book's atom page):
+  `node "$SKILL/scripts/film.mjs" brand/set.html --shot loop --seconds 6 --loop`. Every animation's
+  period must divide the film's length; its time 0 is the still.
+- Motion that keeps its drawing: don't `scale` a pill or a rounded cell (its ends squash into
+  ellipses): move it, or animate the `stroke-width` of a round-capped `<line>`, or the cells' own
+  attributes. Where moving pieces overlap, lay a solid copy of the shape at rest underneath to hide
+  the seams.
 - **A living board**: the board filmed the same way, its generative tiles moving in place
   (`--size 3840x3120` for 4K across; it renders slowly, so try 2 seconds first).

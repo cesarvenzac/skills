@@ -27,7 +27,9 @@ Fix, shoot again. Two passes at least; the first is never the one to keep.
 - **Edges.** On the margin, or bled off by 15 percent or more; on the board, nothing important in
   a tile's part cut by the picture's edge.
 - **Labels carry facts.** Every mono label says something true (a version, a date, a name).
-- **Sharp.** No `soft:` or font warnings from shoot.mjs.
+- **Sharp and clean.** No warnings from shoot.mjs: soft plates, fonts that fell back, text cut by an
+  edge or overlapping other text, pictures cut by only a little, an `<svg>` fallen back to 150 px.
+  It can't see everything (letters drawn as SVG, icons crowding each other): look too.
 
 ## Tells of template work
 

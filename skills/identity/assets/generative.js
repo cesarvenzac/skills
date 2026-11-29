@@ -12,6 +12,9 @@
  *   </script>
  *
  * Points are shares of the element: [0, 0] its top left, [1, 1] its bottom right (beyond is fine).
+ *
+ * When the brand's atom is none of these, write its generator the same way, with canvas() and add()
+ * from here, so it's seeded, vector, and moves as Web Animations.
  */
 
 const NS = "http://www.w3.org/2000/svg";
@@ -29,8 +32,11 @@ export function random(seed = 1) {
 
 const gaussian = (rand) => Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
 
-/** An SVG filling `target` (an element or a selector), in its own CSS pixels. */
-function canvas(target) {
+/**
+ * An SVG filling `target` (an element or a selector), in its own CSS pixels: { svg, w, h, at }, where
+ * at([u, v]) turns shares of the element into pixels. Exported for generators of your own.
+ */
+export function canvas(target) {
   const el = typeof target === "string" ? document.querySelector(target) : target;
   if (!el) throw new Error(`generative: nothing matches ${target}`);
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
@@ -44,7 +50,8 @@ function canvas(target) {
   return { svg, w, h, at: ([u, v]) => [u * w, v * h] };
 }
 
-function add(parent, name, attrs) {
+/** Appends an SVG element with these attributes to `parent`, and returns it. */
+export function add(parent, name, attrs) {
   const node = document.createElementNS(NS, name);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
   parent.append(node);
@@ -186,7 +193,7 @@ function catmullRom(pts, t) {
  * pixel mark. `filled` is a share (filled at random, seeded) or a list of [col, row] to fill.
  * With `blink` (seconds), dots swap state in place, the pattern back at time 0.
  */
-export function matrix(target, { cols = 5, rows = 3, filled = 0.4, color = "currentColor", ring = 1.5, gap = 0.6, seed = 3, blink = 0 } = {}) {
+export function matrix(target, { cols = 5, rows = 3, filled = 0.4, color = "currentColor", ring = 1.5, gap = 0.6, seed = 3, blink = 0, shape = "circle" } = {}) {
   const { svg, w, h } = canvas(target);
   const rand = random(seed);
   const pitch = Math.min(w / cols, h / rows);
@@ -197,13 +204,147 @@ export function matrix(target, { cols = 5, rows = 3, filled = 0.4, color = "curr
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const full = on ? on.has(`${col},${row}`) : rand() < filled;
-      const dot = add(svg, "circle", { cx: ox + col * pitch, cy: oy + row * pitch, r: full ? r : r - ring / 2, fill: full ? color : "none", stroke: full ? "none" : color, "stroke-width": ring });
+      const cx = ox + col * pitch;
+      const cy = oy + row * pitch;
+      const rr = full ? r : r - ring / 2;
+      const look = { fill: full ? color : "none", stroke: full ? "none" : color, "stroke-width": ring };
+      const dot = shape === "circle"
+        ? add(svg, "circle", { cx, cy, r: rr, ...look })
+        : add(svg, "rect", { x: cx - rr, y: cy - rr, width: 2 * rr, height: 2 * rr, rx: shape === "rounded" ? rr * 0.4 : 0, ...look });
       if (blink && rand() < 0.3) {
         const at = 0.2 + rand() * 0.5;
         dot.animate([{ fillOpacity: full ? 1 : 0 }, { fillOpacity: full ? 1 : 0, offset: at }, { fillOpacity: full ? 0 : 1, offset: at + 0.02 }, { fillOpacity: full ? 0 : 1, offset: Math.min(0.96, at + 0.3) }, { fillOpacity: full ? 1 : 0, offset: Math.min(0.98, at + 0.32) }, { fillOpacity: full ? 1 : 0 }], { duration: blink * 1000, iterations: Infinity });
         if (!full) dot.setAttribute("fill", color);
       }
     }
+  }
+  return svg;
+}
+
+/**
+ * Cells: a picture on a square grid, from a bitmap: pixel marks, stepped shapes, charts counted in
+ * cells, letters and icons drawn on a grid. `bitmap` is a list of rows; "." or " " is empty, any other
+ * character a cell, coloured by `colors[character]` (else `color`).
+ *
+ *   "merged"  touching cells of one character as one shape, every corner, outward or inward, eased
+ *             by `radius` (a share of a cell, at most 0.5): how stepped marks are drawn
+ *   "tiles"   each cell its own square, `gap` apart, corners `radius`
+ *   "rings"   each cell a hairline square (`ring` px); `empty: true` rings the empty cells too
+ *   "runs"    each horizontal run of a character as one pill, single cells as dots, `thickness` of the
+ *             row (a number, or one per row): bars, run-length, a drawn alphabet
+ *
+ * The grid fits the element, cells square, placed by `align` ([0.5, 0.5] centred), unless `cell` gives
+ * a cell's size in px. Every shape carries data-x and data-y (its first cell) for animating it.
+ */
+export function cells(target, { bitmap, colors = {}, color = "currentColor", style = "merged", radius = 0.25, gap = 0.08, ring = 1, empty = false, thickness = 0.6, align = [0.5, 0.5], cell = 0 } = {}) {
+  const { svg, w, h } = canvas(target);
+  const rows = bitmap.length;
+  const cols = Math.max(...bitmap.map((row) => row.length));
+  const c = cell || Math.min(w / cols, h / rows);
+  const ox = (w - c * cols) * align[0];
+  const oy = (h - c * rows) * align[1];
+  const charAt = (x, y) => (y >= 0 && y < rows && x >= 0 ? bitmap[y][x] : undefined);
+  const isCell = (ch) => ch !== undefined && ch !== "." && ch !== " ";
+  const paint = (ch) => colors[ch] ?? color;
+  const r = Math.min(0.5, radius) * c;
+
+  if (style === "tiles" || style === "rings") {
+    const g = gap * c;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const ch = charAt(x, y);
+        const on = isCell(ch);
+        if (!on && !(style === "rings" && empty)) continue;
+        const ringed = style === "rings";
+        add(svg, "rect", {
+          x: ox + x * c + g / 2 + (ringed ? ring / 2 : 0), y: oy + y * c + g / 2 + (ringed ? ring / 2 : 0),
+          width: c - g - (ringed ? ring : 0), height: c - g - (ringed ? ring : 0), rx: Math.max(0, r - g / 2),
+          fill: ringed ? "none" : paint(ch), stroke: ringed ? (on ? paint(ch) : color) : "none", "stroke-width": ringed ? ring : 0,
+          "data-x": x, "data-y": y,
+        });
+      }
+    }
+    return svg;
+  }
+
+  if (style === "runs") {
+    for (let y = 0; y < rows; y++) {
+      const t = Array.isArray(thickness) ? thickness[y] ?? thickness.at(-1) : thickness;
+      const bar = c * t;
+      for (let x = 0; x < cols; ) {
+        const ch = charAt(x, y);
+        if (!isCell(ch)) { x++; continue; }
+        let end = x;
+        while (charAt(end + 1, y) === ch) end++;
+        const inset = (c - bar) / 2;
+        add(svg, "rect", { x: ox + x * c + inset, y: oy + y * c + inset, width: (end - x + 1) * c - 2 * inset, height: bar, rx: bar / 2, fill: paint(ch), "data-x": x, "data-y": y });
+        x = end + 1;
+      }
+    }
+    return svg;
+  }
+
+  // Merged: the outline of each character's cells, traced edge by edge with the shape on the right,
+  // then every corner filleted. Holes trace the other way round, so they stay holes (nonzero fill).
+  for (const ch of new Set(bitmap.join("").split("").filter(isCell))) {
+    const edges = new Map();
+    const push = (x1, y1, x2, y2) => {
+      const key = `${x1},${y1}`;
+      if (!edges.has(key)) edges.set(key, []);
+      edges.get(key).push({ x1, y1, x2, y2, used: false });
+    };
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        if (charAt(x, y) !== ch) continue;
+        if (charAt(x, y - 1) !== ch) push(x, y, x + 1, y);
+        if (charAt(x + 1, y) !== ch) push(x + 1, y, x + 1, y + 1);
+        if (charAt(x, y + 1) !== ch) push(x + 1, y + 1, x, y + 1);
+        if (charAt(x - 1, y) !== ch) push(x, y + 1, x, y);
+      }
+    }
+    let d = "";
+    for (const list of edges.values()) {
+      for (const first of list) {
+        if (first.used) continue;
+        const loop = [];
+        let e = first;
+        while (e && !e.used) {
+          e.used = true;
+          loop.push(e);
+          const dx = e.x2 - e.x1;
+          const dy = e.y2 - e.y1;
+          const next = (edges.get(`${e.x2},${e.y2}`) ?? []).filter((n) => !n.used);
+          // Where two cells touch only at a corner, turn right first: each keeps its own outline.
+          const turn = (n) => {
+            const nx = n.x2 - n.x1;
+            const ny = n.y2 - n.y1;
+            return nx === -dy && ny === dx ? 0 : nx === dx && ny === dy ? 1 : 2;
+          };
+          e = next.sort((a, b) => turn(a) - turn(b))[0];
+        }
+        // Corners only: where the direction changes.
+        const corners = [];
+        for (let i = 0; i < loop.length; i++) {
+          const a = loop[i];
+          const b = loop[(i + 1) % loop.length];
+          const d1 = [a.x2 - a.x1, a.y2 - a.y1];
+          const d2 = [b.x2 - b.x1, b.y2 - b.y1];
+          if (d1[0] !== d2[0] || d1[1] !== d2[1]) corners.push({ x: a.x2, y: a.y2, d1, d2 });
+        }
+        const pt = (x, y) => `${(ox + x * c).toFixed(2)},${(oy + y * c).toFixed(2)}`;
+        const f = r / c;
+        const last = corners.at(-1);
+        d += `M${pt(last.x + last.d2[0] * f, last.y + last.d2[1] * f)}`;
+        for (const k of corners) {
+          const sweep = k.d1[0] * k.d2[1] - k.d1[1] * k.d2[0] > 0 ? 1 : 0;
+          d += `L${pt(k.x - k.d1[0] * f, k.y - k.d1[1] * f)}`;
+          d += r > 0 ? `A${r.toFixed(2)},${r.toFixed(2)} 0 0 ${sweep} ${pt(k.x + k.d2[0] * f, k.y + k.d2[1] * f)}` : "";
+        }
+        d += "Z";
+      }
+    }
+    const firstY = bitmap.findIndex((row) => row.includes(ch));
+    add(svg, "path", { d, fill: paint(ch), "fill-rule": "nonzero", "data-x": bitmap[firstY].indexOf(ch), "data-y": firstY });
   }
   return svg;
 }

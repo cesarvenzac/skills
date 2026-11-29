@@ -29,8 +29,10 @@ Missing Playwright: `npm i -D playwright && npx playwright install chromium`.
 ## 2. Understand the product, then agree the brief
 
 Read what exists: the product's site (`node "$SKILL/scripts/grab.mjs" <url> --out brand/plates/site.png
---brand` gives its colours, fonts and logo), its README or docs, its UI. Work out, in a few lines:
-what it does, for whom, what it should feel like, what it must not look like.
+--brand` gives its colours, the fonts it loads, its logo and icons as files), its README or docs, its
+UI, and any page that shows its current identity (a case study: add `--full`, it's often below the
+fold). Work out, in a few lines: what it does, for whom, what it should feel like, what it must not
+look like.
 
 Then settle with the user, in one short message, only what you can't decide:
 
@@ -81,7 +83,7 @@ Open `brand/out/_sheet.png`, then the board and each application at full size, a
 
 ```sh
 node "$SKILL/scripts/montage.mjs" brand/out/cover.png brand/out/web.png brand/out/poster.png … --each 0.3
-node "$SKILL/scripts/film.mjs" brand/set.html --shot atom --seconds 6 --loop
+node "$SKILL/scripts/film.mjs" brand/set.html --shot loop --seconds 6 --loop
 ```
 
 A montage of the applications in hard cuts, and the atom moving as a loop (`applications.md`, "The
@@ -89,25 +91,38 @@ identity in motion"). Films render frame by frame and take a while: run them in 
 
 ## 7. Hand over
 
-Write `brand/tokens.css` (and `tokens.json`) with the final values, save the mark and the atom as
-SVG files (`brand/mark.svg`, `brand/atom.svg`, on light and dark), and give the user: the idea in two
-lines, the files with their sizes, what's still a proposal, and what would make it stronger. To
-show the product itself in the new identity, the showcase skill renders it.
+Write `brand/tokens.css` (and `tokens.json`) with the final values. Export the mark, the atom and
+the icons from the set as files, one per colourway (`mark.svg`, `mark-dark.svg`…), with PNGs for
+favicons and app icons:
+
+```sh
+node "$SKILL/scripts/export.mjs" brand/set.html "#mark=brand/mark.svg" "#mark-dark=brand/mark-dark.svg" \
+  "#atom=brand/atom.svg" "#app-icon=brand/app-icon.svg" --png 16,32,180,512
+```
+
+Look at the 16 px favicon: if it blurs, draw a version snapped to whole pixels and export that.
+Then give the user: the idea in two lines, the files with their sizes, what's still a proposal, and
+what would make it stronger. To show the product itself in the new identity, the showcase skill
+renders it.
 
 ## Ground rules
 
 - Original work only: nothing borrowed from another company's identity, and never another studio's
   name or work cited as the model.
-- Real copy and data from the product; never lorem ipsum; no invented people in photographs.
+- Real copy and data from the product; never lorem ipsum; no invented people in photographs. If the
+  session has a connector to the product's own data, ask the user before reading from it; public
+  pages are fine.
 - Typefaces licensed for the use: open-source (Google Fonts) or ones the brand owns.
 - Keep `brand/`: the set, the direction and the tokens are the source of the identity.
 
 ## Files
 
-- `scripts/grab.mjs`: plates and brand facts from a URL. `scripts/shoot.mjs`: the set as 2× stills and a
-  contact sheet. `scripts/montage.mjs`: hard-cut films. `scripts/film.mjs`: animated shots, filmed.
+- `scripts/grab.mjs`: plates and brand facts from a URL. `scripts/shoot.mjs`: the set as 2× stills, a
+  contact sheet, and warnings (soft plates, fallback fonts, text cut or overlapping, near-bleeds).
+  `scripts/montage.mjs`: hard-cut films. `scripts/film.mjs`: animated shots, filmed.
+  `scripts/export.mjs`: SVGs and PNGs of the mark, the atom and the icons.
 - `assets/set.html`: the brand book to start from. `assets/set.css`: the layout kit.
-  `assets/generative.js`: rays, strands, grids, dot matrices.
+  `assets/generative.js`: rays, strands, grids, dot matrices, cells, and the helpers to write your own.
 - `references/art-direction.md`: the bar and how to meet it. Read before designing.
 - `references/applications.md`: every page and application, the board, motion, with markup.
 - `references/review.md`: what to check before handing over.

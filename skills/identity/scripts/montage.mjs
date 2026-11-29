@@ -62,6 +62,7 @@ const filter = [
 execFileSync("ffmpeg", ["-v", "error", "-y", ...inputs, "-filter_complex", filter, "-map", "[out]", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", out], { stdio: "inherit" });
 const seconds = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out], { encoding: "utf8" }));
 console.log(`video  ${show(out)}  (${W}×${H}, ${cuts.length} cuts, ${seconds.toFixed(2)}s)`);
+if (seconds > 4.5 && cuts.every((c) => !c.video)) console.log(`  ! ${seconds.toFixed(1)}s of stills: a montage reads best at 2 to 4 (8 to 12 cuts at 0.3 s). Drop the weakest frames.`);
 
 if (args.gif) {
   const gif = out.replace(/\.mp4$/i, ".gif");

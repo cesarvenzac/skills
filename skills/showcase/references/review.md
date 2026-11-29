@@ -25,7 +25,9 @@ most good series take three.
 
 ## At full size (each shot)
 
-- **Sharp.** No `soft:` warnings; zoom in on the plates' type.
+- **Sharp and clean.** No warnings from shoot.mjs: soft plates, fallback fonts, text cut by an edge or
+  overlapping other text, pictures cut by only a little, an `<svg>` fallen back to 150 px. Then zoom
+  in on the plates' type: it can't read inside pictures.
 - **Fonts.** No `font … isn't available` warnings.
 - **Edges.** On the margin, or bled off by 15 percent or more. Nothing almost touches an edge; on a
   board, nothing important in the part of a tile the edge cuts.

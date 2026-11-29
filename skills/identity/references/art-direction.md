@@ -67,6 +67,9 @@ matrices) in the brand's colours; draw anything else as inline SVG or CSS.
   site's timid accent is often a stronger colour used sparingly. Starting over, choose from the
   product's idea (section 2), not from a trend.
 - Fill whole tiles with an accent. A board alternates fields: dark, light, accent, light, dark.
+- Evolving a brand that already owns more colours: a spectrum the brand uses only together, inside
+  its motif (five mists in the bars), counts as one accent; the others become secondary (charts, a
+  single application) or are retired. Write which is which in the direction.
 - Flat fills. A gradient appears only as the brand's own (a neon wash, a soft mesh used as an
   image inside a tile), never as a lit background behind everything.
 - One secondary text colour (`--ink-2`). Not five greys and three opacities.
@@ -74,7 +77,12 @@ matrices) in the brand's colours; draw anything else as inline SVG or CSS.
 ## 4. Type: big, light, one family, and labels that carry facts
 
 - One display family for the system: a book-weight serif for research, science, editorial and
-  premium brands; a grotesk for tools and products. Weight 300 to 500, not bold.
+  premium brands; a grotesk for tools and products. Weight 300 to 500, not bold. An existing
+  wordmark outranks that rule: a serif wordmark wants a serif display beside it (find its kin by
+  setting candidate typefaces over the wordmark until the forms match).
+- A drawn alphabet the brand owns (letters made of its atom, as SVG) is a display voice of its own:
+  keep it for the name, numbers and short words, and set lines in the display face. shoot.mjs's font
+  check can't see SVG letters: check those by eye.
 - Big lines, few words: three to seven words, set at 7 to 14 percent of the tile's height,
   leading about 1, tracking optical only (`-0.01em` to `-0.02em`).
 - Small body copy (one or two sentences, at about a fifth of the headline) only where the

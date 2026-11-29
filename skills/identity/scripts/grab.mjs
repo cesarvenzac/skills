@@ -86,6 +86,9 @@ try {
             set(a, "overflow", "visible");
             set(a, "clip-path", "none");
             set(a, "contain", "none");
+            // Unclipped, neighbours could spill into the picture: everything off the element's own
+            // line of ancestors is hidden.
+            for (const sibling of a.children) if (!sibling.contains(el)) set(sibling, "visibility", "hidden");
           }
         }
       },
@@ -117,8 +120,27 @@ try {
 
   if (args.brand) {
     const brand = await page.evaluate(readBrand);
-    const file = out.replace(/\.png$/i, "") + ".brand.json";
-    fs.writeFileSync(file, JSON.stringify({ url, ...brand }, null, 2));
+    const base = out.replace(/\.png$/i, "");
+    // The logos as files: inline SVGs saved whole, linked icons fetched.
+    const saved = [];
+    for (const [i, logo] of brand.logos.entries()) {
+      if (logo.svg?.startsWith("<svg")) {
+        const svg = logo.svg.includes("xmlns=") ? logo.svg : logo.svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+        fs.writeFileSync(`${base}.logo-${i + 1}.svg`, svg);
+        saved.push(`${base}.logo-${i + 1}.svg`);
+      }
+    }
+    for (const [i, href] of brand.icons.entries()) {
+      try {
+        const response = await context.request.get(href);
+        if (!response.ok()) continue;
+        const ext = (response.headers()["content-type"] ?? "").includes("svg") ? "svg" : href.split("?")[0].split(".").pop().slice(0, 4) || "png";
+        fs.writeFileSync(`${base}.icon-${i + 1}.${ext}`, await response.body());
+        saved.push(`${base}.icon-${i + 1}.${ext}`);
+      } catch {}
+    }
+    const file = base + ".brand.json";
+    fs.writeFileSync(file, JSON.stringify({ url, ...brand, files: saved.map((f) => path.basename(f)) }, null, 2));
     console.log(`brand  ${show(file)}  (read it from the product's own site: a portfolio or case-study page gives that page's brand)`);
   }
 } finally {
@@ -222,6 +244,8 @@ function readBrand() {
     headings: [...document.querySelectorAll("h1, h2")].slice(0, 8).map((h) => h.textContent.trim().replace(/\s+/g, " ")).filter(Boolean),
     colors: { backgrounds: top(area, 6), text: top(text, 4), variables },
     fonts: { h1: font("h1"), h2: font("h2"), body: font("body"), button: font("button, .button, [class*='btn']"), mono: font("code, pre") },
+    // Every family the site loads as a web font (a mono it loads may be used nowhere on this page).
+    fontFaces: [...new Set([...document.fonts].map((f) => `${f.family.replace(/["']/g, "")} ${f.weight} ${f.style}`))].slice(0, 40),
     radius: getComputedStyle(document.querySelector("button, .button, [class*='btn'], input") ?? document.body).borderRadius,
     logos,
     homeLink,
