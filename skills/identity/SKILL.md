@@ -87,7 +87,10 @@ node "$SKILL/scripts/film.mjs" brand/set.html --shot loop --seconds 6 --loop
 ```
 
 A montage of the applications in hard cuts, and the atom moving as a loop (`applications.md`, "The
-identity in motion"). Films render frame by frame and take a while: run them in the background.
+identity in motion"). Each film comes with a strip of 12 evenly spaced frames (`loop.strip.png`):
+judge it there first. Films render frame by frame and take minutes, so work out a loop on stills
+before filming it (`shoot.mjs --only loop --at 0.5`, every half second), and run films in the
+background.
 
 ## 7. Hand over
 

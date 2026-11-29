@@ -174,7 +174,10 @@ A collage (`.c-collage`) places tiles by hand in percent of the picture (`--x`, 
   - Centred and large (about 40 percent of the frame's width), alone on its field.
   - Flat colours. No translucency, no pieces sliding over one another except at the instant they
     merge, nothing faded in behind.
-  - Ease in and out for travel; a firm settle (a slight overshoot at most) where pieces land.
+  - Ease in and out for travel; a firm settle (a slight overshoot at most) where pieces land, on the
+    whole shape once its pieces have merged, so the merged edge stays clean.
+  - Work it out on stills before filming: shoot the loop shot `--at` every half second, tile them,
+    fix, repeat. A film takes minutes; twelve stills take seconds.
   - Check it on the strip film.mjs writes beside it (`loop.strip.png`, 12 frames): every frame should
     be a good still. A muddle in the middle frames is the usual failure.
 - Motion that keeps its drawing: don't `scale` a pill or a rounded cell (its ends squash into

@@ -135,6 +135,7 @@ node "$SKILL/scripts/film.mjs" https://example.com --pick "#app" --moves showcas
   --zoom 1.5 --into showcase/set.html --slot walk --poster 4 --keep-raw
 ```
 
+Each film comes with a strip of 12 evenly spaced frames (`walk.strip.png`): judge it there first.
 Closeup films render frame by frame: 20 to 45 seconds of work per second of footage. Run them in
 the background with a long timeout, try the moves on a short take first, and re-lay a kept take with
 `--take` instead of filming again. Then pull a few frames and look at them (`motion.md`, "Checking
