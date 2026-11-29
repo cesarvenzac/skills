@@ -5,22 +5,27 @@
 //
 //   node grab.mjs <url-or-file> [--out plates/home.png] [--viewport 1440x900] [--scale 2]
 //                 [--selector ".hero"] [--clip x,y,w,h] [--full] [--dark] [--wait 800]
-//                 [--hide ".banner,.chat"] [--opaque] [--brand]
+//                 [--hide ".banner,.chat"] [--opaque] [--isolate] [--at 1.2 | --live] [--brand]
 //                 [--css "rules"] [--files "css=path"] [--prepare steps.mjs] [--ready "css"]
 //
 // The last four put the product in a state worth showing first (see prepare() in lib.mjs).
 //
 // An element (--selector) comes out on transparency: round its own corners, and through it where
-// it has no background of its own, the page doesn't show. --opaque keeps the page behind it.
+// it has no background of its own, the page doesn't show; its containers' borders and shadows are
+// left out too. --opaque keeps the page behind it. --isolate takes off the transforms that scale,
+// turn or clip it (an app drawn at 0.8 inside an artboard), so it's grabbed at its own size.
+//
+// Animations are held still before the picture: entrances finished, loops at their start, or
+// everything at --at seconds. --live leaves them running (and --wait is then the only control).
 
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { ensureDir, fail, launch, parseArgs, parseSize, preferDark, prepare, settle } from "./lib.mjs";
+import { ensureDir, fail, holdStill, launch, parseArgs, parseSize, preferDark, prepare, settle, show, usage } from "./lib.mjs";
 
-const args = parseArgs(process.argv.slice(2), ["full", "dark", "brand", "headed", "keep-banners", "opaque"]);
+const args = parseArgs(process.argv.slice(2), ["full", "dark", "brand", "headed", "keep-banners", "opaque", "isolate", "live"]);
 const target = args._[0];
-if (!target) fail("Usage: node grab.mjs <url-or-file> [--out plates/name.png] [--viewport 1440x900] [--scale 2] [--selector css] [--full] [--dark] [--brand]");
+if (!target) usage(import.meta.url);
 
 const url = /^[a-z]+:\/\//i.test(target) ? target : pathToFileURL(path.resolve(target)).href;
 const viewport = parseSize(args.viewport, { width: 1440, height: 900 });
@@ -37,7 +42,8 @@ const BANNERS = [
 ];
 
 const browser = await launch({ headed: !!args.headed });
-const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: args.dark ? "dark" : "light", reducedMotion: "no-preference" });
+// bypassCSP: a --prepare script can fetch and inject what it needs, whatever the site's policy.
+const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: args.dark ? "dark" : "light", reducedMotion: "no-preference", bypassCSP: true });
 if (args.dark) await preferDark(context);
 const page = await context.newPage();
 try {
@@ -57,16 +63,48 @@ try {
   }
   await settle(page);
   await page.waitForTimeout(Number(args.wait ?? 800)); // entrance animations
+  if (!args.live) await holdStill(page, args.at !== undefined ? Number(args.at) : null);
 
   if (args.selector) {
     const element = page.locator(args.selector).first();
     const cutout = !args.opaque;
-    if (cutout) {
-      await element.evaluate((el) => {
-        for (let a = el.parentElement; a; a = a.parentElement) a.style.setProperty("background", "transparent", "important");
-      });
+    await element.evaluate(
+      (el, { cutout, isolate }) => {
+        const set = (node, prop, value) => node.style.setProperty(prop, value, "important");
+        if (isolate) for (const prop of ["transform", "scale", "rotate", "translate"]) set(el, prop, "none");
+        for (let a = el.parentElement; a; a = a.parentElement) {
+          if (cutout) {
+            // Nothing of its containers round it: their fills, borders and shadows.
+            set(a, "background", "transparent");
+            set(a, "border-color", "transparent");
+            set(a, "box-shadow", "none");
+            set(a, "outline", "none");
+          }
+          if (isolate) {
+            for (const prop of ["transform", "scale", "rotate", "translate", "perspective"]) set(a, prop, "none");
+            set(a, "zoom", "1");
+            set(a, "overflow", "visible");
+            set(a, "clip-path", "none");
+            set(a, "contain", "none");
+          }
+        }
+      },
+      { cutout, isolate: !!args.isolate },
+    );
+    if (args.isolate) {
+      await element.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await page.waitForTimeout(200);
     }
-    await element.screenshot({ path: out, animations: "allow", type: "png", omitBackground: cutout });
+    try {
+      await element.screenshot({ path: out, animations: "allow", type: "png", omitBackground: cutout, timeout: 8000 });
+    } catch (error) {
+      // An element its own script moves on every frame is never "stable": take its box as it is now.
+      if (!/stable|timeout/i.test(error.message)) throw error;
+      const box = await element.boundingBox();
+      if (!box) fail(`${args.selector} has no box to grab (hidden, or not laid out)`);
+      console.log(`  ! ${args.selector} keeps moving (a script animates it): grabbed its box as it is. To hold it, --css "${args.selector}{transform:none!important;animation:none!important}"`);
+      await page.screenshot({ path: out, clip: box, type: "png", omitBackground: cutout, animations: "allow" });
+    }
   } else if (args.clip) {
     const [x, y, width, height] = String(args.clip).split(",").map(Number);
     if (![x, y, width, height].every(Number.isFinite)) fail("--clip is x,y,width,height in CSS pixels of the page, like 560,280,880,520");
@@ -75,13 +113,13 @@ try {
     await page.screenshot({ path: out, fullPage: !!args.full, animations: "allow", type: "png" });
   }
   const size = await page.evaluate(() => ({ w: innerWidth, h: document.documentElement.scrollHeight }));
-  console.log(`plate  ${path.relative(process.cwd(), out)}  (${args.selector ? (args.opaque ? "element" : "element, cut out: show it as .plate.cutout") : args.clip ? `clip ${args.clip}` : args.full ? `full page, ${size.w}×${size.h}` : `${viewport.width}×${viewport.height}`} at ${scale}×)`);
+  console.log(`plate  ${show(out)}  (${args.selector ? (args.opaque ? "element" : "element, cut out: show it as .plate.cutout") : args.clip ? `clip ${args.clip}` : args.full ? `full page, ${size.w}×${size.h}` : `${viewport.width}×${viewport.height}`} at ${scale}×)`);
 
   if (args.brand) {
     const brand = await page.evaluate(readBrand);
     const file = out.replace(/\.png$/i, "") + ".brand.json";
     fs.writeFileSync(file, JSON.stringify({ url, ...brand }, null, 2));
-    console.log(`brand  ${path.relative(process.cwd(), file)}`);
+    console.log(`brand  ${show(file)}  (read it from the product's own site: a portfolio or case-study page gives that page's brand)`);
   }
 } finally {
   await browser.close();

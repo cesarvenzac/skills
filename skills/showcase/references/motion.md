@@ -24,7 +24,7 @@ never the video). film.mjs films at 2× and scales down, so takes are crisp at 1
 
 | kind | what moves | from | length |
 | --- | --- | --- | --- |
-| **Montage** | the frames of the series (screens, pages, the board, the logo) in hard cuts | stills and clips, `montage.mjs` | 2 to 4 s, 3840×2160 |
+| **Montage** | the frames of the series (screens, pages, the board, the logo) in hard cuts | stills and clips, `montage.mjs` | 2 to 4 s |
 | **Walkthrough** | the real product, used by the cursor, the camera closing in | the product's URL (or a dev server), laid into a set slot | 8 to 15 s |
 | **Loop** | something that already moves in the brand (its animated mark, a live element) | a shot of the set, no cursor | 4 to 8 s, joins seamlessly |
 | **Reveal** | the frame's parts arriving, then holding | a shot of the set | 4 to 6 s |
@@ -34,16 +34,19 @@ A launch post is often a walkthrough plus stills, or a montage of the series.
 ## 2. Montage
 
 Cuts every 0.25 to 0.4 s (`--each 0.3`), the last frame held a little longer (`--hold 0.8`), 2 to 4
-seconds in all, 3840×2160 at 60 fps. The rhythm does the work: frames that each read in a glance
+seconds in all, at 60 fps: 1920×1080 by default (what X and most feeds play), `--size 3840x2160`
+for a website, a portfolio or a deck. The rhythm does the work: frames that each read in a glance
 (one idea, big), alternating fields (light, dark, accent), the logo or the board last.
 
 ```sh
 node montage.mjs out/home.png out/editor.png out/detail.png out/walk.mp4:2 out/board.png --each 0.3 --hold 0.9
 ```
 
-- Stills of any shape are fitted to the film (`--fit cover` crops to fill; `--fit contain` keeps
-  them whole on `--bg`). Shoot montage frames at 16:9 so nothing is cropped by accident.
-- A clip goes in whole, or for the seconds after a colon (`walk.mp4:2`).
+- Each still is fitted to the film: filled edge to edge when its shape is close to 16:9, otherwise
+  shown whole on `--bg` with a margin (a poster, a board). `--fit cover` or `--fit contain` forces one
+  for all. Frames shot at 16:9 fill the screen: the strongest montages are mostly those.
+- A clip goes in whole, for the seconds after a colon (`walk.mp4:2`), or from a time after an @
+  (`walk.mp4@3.5:2`: two seconds from 3.5 s).
 - Cutting the same frames again at another pace takes seconds: try 0.25, 0.3 and 0.4.
 
 ## 3. Loops
@@ -102,7 +105,11 @@ node film.mjs https://app.example.com/demo --pick "#composer" --moves showcase/w
   `1` for none. The point clicked stays where it is in the frame as the camera closes in, so a
   click near the frame's edge is filmed half cut off: keep targets in the middle two thirds of
   the picked element (pick a larger element, or scroll the target toward the middle first).
-- `--viewport` (1440x900) is the page's layout size; the capture is 2× that, so it stays sharp.
+- `--viewport` (1440x900) is the page's layout size. Closeup enlarges the page round the pick until
+  it fills the window, then captures at 2×: a small pick comes out three or four times its size, so
+  it stays sharp. film.mjs scrolls the pick into view first.
+- For a 4K montage, re-lay the kept take at 4K (`--take out/walk.raw.mp4 --into … --slot walk
+  --size 3840x2160 --out out/walk-4k.mp4`) and cut from it (`out/walk-4k.mp4@3:2`, two seconds from 3 s).
 - In the set, the slot shot is an ordinary composition with a `.plate.slot` where the footage
   goes, its `--aspect` set to the picked element's width / height (film.mjs reports both).
 - One story per film: three to five actions that show one thing the product does. The film
@@ -115,6 +122,15 @@ node film.mjs https://app.example.com/demo --pick "#composer" --moves showcase/w
 - Be honest about time. Closeup holds the page's clock, but work that runs off it (a worker, the
   network, a WASM encoder) goes on at its real pace, so a 30-second job can finish in 2 seconds
   of film. If speed is part of what the film claims, say nothing about speed, or film it live.
+- Animated GIF, WebP and PNG pictures play on the browser's own time, which Closeup doesn't hold:
+  film.mjs decodes each one on the page (and any that appears during the take) and plays its frames
+  on the film's clock, so they don't race or strobe. Video elements Closeup holds itself.
+- The picked element is framed from its size when the take starts. If something appears inside it
+  and makes it grow (a result below a button), fix its size for the film
+  (`--css "#tool{min-height:870px}"`); film.mjs warns when it grew.
+- Code of your own that runs during a take (`--prepare` sets it up) must size things from layout
+  (`getComputedStyle`, `offsetWidth`), not from `getBoundingClientRect()`: the camera scales the page
+  while it's close, and the measured boxes with it.
 
 A concept that doesn't exist as a product yet can be built as live HTML inside a set shot and
 filmed with `--shot … --moves`: the cursor clicks and types into it the same way.

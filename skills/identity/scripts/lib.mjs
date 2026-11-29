@@ -31,6 +31,18 @@ export function fail(message) {
   process.exit(1);
 }
 
+/** A script's own header comment, every option in it, as its usage: the comment is the documentation. */
+export function usage(scriptUrl) {
+  const lines = fs.readFileSync(new URL(scriptUrl), "utf8").split("\n");
+  const head = [];
+  for (const line of lines.slice(1)) {
+    if (!line.startsWith("//")) break;
+    if (line.includes("shared/ at the root")) continue;
+    head.push(line.replace(/^\/\/ ?/, ""));
+  }
+  fail(head.join("\n").trim());
+}
+
 /** Playwright from the project, from beside this script, or installed globally, in that order. */
 export function loadPlaywright() {
   const bases = [path.join(process.cwd(), "noop.js"), import.meta.url];
@@ -204,6 +216,12 @@ export async function prepare(page, args, { defaultWait = 0 } = {}) {
   if (args.ready) await page.locator(String(args.ready)).first().waitFor({ state: "visible", timeout: 60000 });
   const wait = Number(args.wait ?? defaultWait);
   if (wait > 0) await page.waitForTimeout(wait);
+}
+
+/** A file's path for a message: relative inside the working folder, absolute outside it. */
+export function show(file) {
+  const rel = path.relative(process.cwd(), file);
+  return rel.startsWith("..") ? file : rel;
 }
 
 export const ensureDir = (dir) => fs.mkdirSync(dir, { recursive: true });

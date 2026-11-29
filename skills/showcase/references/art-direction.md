@@ -24,8 +24,9 @@ illustrations, the copy, the product. What a showcase adds is presentation only:
 field behind the work (one of the brand's own colours, or a neutral), the crop, the scale, the
 arrangement, the motion.
 
-- Read the brand from the work: `grab.mjs --brand` (colours, fonts, radius, logo), the site's CSS
-  variables, the repo's tokens and assets, the brand's existing posts and decks.
+- Read the brand from the work: `grab.mjs --brand` on the product's own site (a portfolio or
+  case-study page about it reports that page's brand, not the product's), the site's CSS variables
+  and font files, the repo's tokens and assets, the brand's existing posts and decks.
 - Don't invent motifs, illustrations, colours or a new graphic language. If the brand has none
   worth showing, show the product well; designing a system is the identity skill's job.
 - When something the presentation needs is missing (a logo file, a dark version), use what exists
@@ -36,13 +37,18 @@ arrangement, the motion.
 - **Crop to what matters.** At feed size (about 600 pixels wide) a whole 1440-pixel page shows its
   body text at under 6 pixels: grey lines. Grab the component (`--selector`), the region (`--clip`)
   or the state that carries the frame's idea, and show it large. The work's key text should be at
-  least 2cqmin tall in the shot.
+  least 3cqmin tall in the shot (about 10 pixels in a 560-pixel-wide feed); rows of smaller UI read
+  as grey lines however sharp they are.
 - **Sharp.** Plates at `--scale 3` or `4`; shoot.mjs warns `soft:` when one is drawn larger than its
   pixels. Close-ups need the part grabbed alone at a high scale.
 - **In use.** The product with real content in a state worth showing (`--files`, `--prepare`,
   `--ready`), never empty, never lorem ipsum, never fake data.
 - **Faithful.** The screen as it is: no retouched copy, no invented features, no numbers it doesn't
   show.
+- **Behind a login.** Ask for a demo account (then `--prepare` signs in) or run the product locally
+  with sample data. Failing that, use what the owners publish themselves (the marketing site, a case
+  study's live drawings of the app), and say in the hand-over that the screens are those, not
+  captures of the product.
 
 ## 3. Flat presentation
 
@@ -101,7 +107,8 @@ brand itself is printed or warm. Real photographs only, the brand's own.
 ## 9. Sizes and delivery
 
 - Boards 4096 px wide; single frames 3840×2160 (16:9), 2160×2700 (4:5), or 2528×3012 (5:6 sets).
-- Films: montage of the frames at 3840×2160, 60 fps; walkthroughs at 1920×1080 or 2560×1440.
+- Films at 60 fps, 1920×1080 for X and feeds (X plays nothing larger), 3840×2160 for a site, a
+  portfolio or a deck.
 - X shows a single image nearly whole; posts of two to four are cropped: keep each frame's subject
   inside its middle 70 percent, or post one per tweet.
 

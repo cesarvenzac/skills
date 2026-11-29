@@ -12,6 +12,23 @@ other agents that read it.
 
 The two work together: identity designs the brand, showcase presents the work in it.
 
+### Made with showcase
+
+Launch visuals for [Deisk](https://cesarvenzac.com/work/deisk) and
+[Brume](https://cesarvenzac.com/work/brume), each made by an agent given only the skill and "make
+the launch visuals for X". Nothing redesigned: their own colours, typefaces, marks, words and
+product.
+
+![Deisk: its own blue, its mark, its Home screen with three sites and their visits](docs/showcase/deisk-home.jpg)
+
+![A board of everything Deisk has made: the mark, the app, the mark's construction, the site plan](docs/showcase/deisk-board.jpg)
+
+![Deisk's launch film: hard cuts through the frames, then its staff badges moving](docs/showcase/deisk-launch.gif)
+
+![A board of everything Brume has made: its mark, dot alphabet, tool icons, Video to GIF in use, palette and patterns](docs/showcase/brume-board.jpg)
+
+![Brume's Video to GIF comparison, large, on its periwinkle](docs/showcase/brume-detail.jpg)
+
 ## Install
 
 **Claude Code**, as a plugin marketplace (each skill installs on its own):

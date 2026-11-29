@@ -16,7 +16,8 @@ most good series take three.
 ## At feed size (the contact sheet)
 
 - **The one idea.** Say what each frame shows in a few words. If you can't, it has two: split it.
-- **Legible.** The work's key text and any headline read at this size. Grey lines mean crop closer.
+- **Legible.** The work's key text and any headline read at this size (key text 3cqmin or more).
+  Grey lines mean crop closer or cut the frame.
 - **Hook.** The first frame would stop a thumb: the board, or the best product moment.
 - **One series.** The same margins, type, radius and treatment; fields and density varied on purpose.
 - **Centre-safe**, for frames posted two to four to a tweet: subject and text inside the middle

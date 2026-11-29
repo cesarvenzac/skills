@@ -16,7 +16,9 @@
 //   node film.mjs --take showcase/out/walk.raw.mp4 --into showcase/set.html --slot walk
 //
 // Common: [--out path.mp4] [--size 1920x1080] [--cursor | --no-cursor] [--gif] [--webm] [--poster 1.2]
-//         [--viewport 1440x900] [--padding 0.06] [--dark] [--closeup dir] [--keep-raw]
+//         [--viewport 1440x900] [--padding 0.06] [--shape free|16:9|1:1|4:5|9:16] [--zoom 1|1.5|2]
+//         [--seconds 6] [--loop] [--scale 2] [--dark] [--closeup dir] [--keep-raw] [--headed]
+// --padding is room round the picked element, a share of its own width and height on each side.
 // The product's state first: [--hide css] [--css rules] [--files "css=path"] [--prepare steps.mjs]
 //         [--ready css] [--wait ms] (see prepare() in lib.mjs)
 
@@ -25,13 +27,11 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { cacheDir, contentType, ensureDir, fail, hasFfmpeg, holdStill, launch, parseArgs, parseSize, preferDark, prepare, serve, settle } from "./lib.mjs";
+import { cacheDir, contentType, ensureDir, fail, hasFfmpeg, holdStill, launch, parseArgs, parseSize, preferDark, prepare, serve, settle, show, usage } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["loop", "gif", "webm", "cursor", "no-cursor", "dark", "headed", "keep-raw"]);
 const target = args._[0];
-if (!args.take && (!target || (!args.shot && !args.pick))) {
-  fail("Usage: node film.mjs <set.html> --shot <id> | <url> --pick <css> [--into set.html --slot <id>] [--moves file.json] [--seconds 6] [--zoom 1.5] [--loop] [--gif]");
-}
+if (!args.take && (!target || (!args.shot && !args.pick))) usage(import.meta.url);
 if (args.into && !args.slot) fail("--into needs --slot: the id of the shot whose .slot the footage goes in");
 
 const isUrl = /^https?:\/\//i.test(target ?? "") || /^file:/i.test(target ?? "");
@@ -109,7 +109,15 @@ async function filmIt() {
 
   const element = page.locator(selector).first();
   if (!(await element.count())) fail(`Nothing matches ${selector}`);
+  if (isUrl) {
+    // Closeup films the element where it is: brought into view first (and woken, if the page
+    // pauses what's off screen), then given a moment to settle.
+    await element.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(600);
+    await settle(page);
+  }
   const box = await element.evaluate((el) => ({ width: el.offsetWidth, height: el.offsetHeight }));
+  if (isUrl) console.log(`pick   ${selector}: ${box.width}×${box.height}, aspect ${(box.width / box.height).toFixed(3)} (give a slot aspect-ratio: ${box.width} / ${box.height})`);
 
   if (!isUrl) {
     // Only this shot on the page, the window its size: the stage then fills the window, and the
@@ -155,6 +163,10 @@ async function filmIt() {
   }
   const bytes = Buffer.concat(chunks);
   console.log(`take   ${take.width}×${take.height}, ${take.seconds.toFixed(2)}s, ${(bytes.length / 1e6).toFixed(1)} MB, made in ${Math.round((Date.now() - started) / 1000)}s`);
+  const grew = Math.max(Math.abs(take.after.width / take.before.width - 1), Math.abs(take.after.height / take.before.height - 1));
+  if (grew > 0.02) {
+    console.log(`  ! ${selector} changed size during the take (${take.before.width}×${take.before.height} → ${take.after.width}×${take.after.height}): the frame was set from its size at the start, so what grew may be cut off. Fix its size for the film with --css "${selector}{min-height:${take.after.height}px}"`);
+  }
   return { ...take, bytes, box };
 }
 
@@ -238,7 +250,10 @@ async function inPage({ selector, moves, options, isUrl, drive }) {
     requestAnimationFrame(roll);
   }
 
+  holdAnimatedImages();
+  const before = { width: element.offsetWidth, height: element.offsetHeight };
   const take = await closeup.film(element, { ...options, ...(script ? { script } : {}) });
+  const after = { width: element.offsetWidth, height: element.offsetHeight };
   const bytes = new Uint8Array(await take.blob.arrayBuffer());
   const piece = 1 << 20;
   for (let i = 0; i < bytes.length; i += piece) {
@@ -247,7 +262,71 @@ async function inPage({ selector, moves, options, isUrl, drive }) {
     for (let j = 0; j < part.length; j += 0x8000) text += String.fromCharCode(...part.subarray(j, j + 0x8000));
     await window.__showcaseChunk(btoa(text));
   }
-  return { width: take.width, height: take.height, seconds: take.seconds };
+  return { width: take.width, height: take.height, seconds: take.seconds, before, after };
+
+  // An animated GIF, WebP or PNG plays on the browser's own time, which Closeup doesn't hold: made a
+  // frame at a time, a take shows it racing and strobing. Each one on the page, now or later in the
+  // take, is decoded and drawn on a canvas in its place, timed by performance.now() (the clock
+  // Closeup holds), so it plays at its own pace in the film. Static pictures are left alone.
+  function holdAnimatedImages() {
+    if (typeof ImageDecoder === "undefined") return;
+    const done = new WeakSet();
+    const swap = async (img) => {
+      if (done.has(img)) return;
+      done.add(img);
+      try {
+        const response = await fetch(img.currentSrc || img.src);
+        const type = response.headers.get("content-type")?.split(";")[0] || "image/gif";
+        if (!/gif|webp|png|avif/.test(type) || !(await ImageDecoder.isTypeSupported(type))) return;
+        const decoder = new ImageDecoder({ data: await response.arrayBuffer(), type });
+        await decoder.tracks.ready;
+        const count = decoder.tracks.selectedTrack?.frameCount ?? 1;
+        if (count < 2) return;
+        const frames = [];
+        for (let i = 0; i < count; i++) {
+          const { image } = await decoder.decode({ frameIndex: i });
+          frames.push({ bitmap: await createImageBitmap(image), ms: Math.max(20, (image.duration ?? 100000) / 1000) });
+          image.close();
+        }
+        const total = frames.reduce((sum, f) => sum + f.ms, 0);
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.className = img.className;
+        canvas.setAttribute("style", img.getAttribute("style") ?? "");
+        // Sized from the layout, never from a box measured mid-take (the camera scales those).
+        const css = getComputedStyle(img);
+        canvas.style.width = css.width;
+        canvas.style.height = css.height;
+        canvas.style.objectFit = css.objectFit;
+        const ctx = canvas.getContext("2d");
+        img.style.display = "none";
+        img.after(canvas);
+        const start = performance.now();
+        const draw = () => {
+          if (!canvas.isConnected) return;
+          let t = (performance.now() - start) % total;
+          let i = 0;
+          while (t >= frames[i].ms && i < frames.length - 1) t -= frames[i++].ms;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(frames[i].bitmap, 0, 0);
+          requestAnimationFrame(draw); // looked up each time: Closeup's, once it holds the clock
+        };
+        draw();
+      } catch {
+        // Another origin's picture, or one this browser can't decode: left as it is.
+      }
+    };
+    const look = () => {
+      for (const img of document.images) {
+        if (done.has(img)) continue;
+        if (img.complete && img.naturalWidth) swap(img);
+        else img.addEventListener("load", () => swap(img), { once: true });
+      }
+    };
+    look();
+    new MutationObserver(look).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+  }
 }
 
 // ── Finishing ──────────────────────────────────────────────────────────────
@@ -275,7 +354,7 @@ function even(n) {
   return Math.round(n / 2) * 2;
 }
 function rel(file) {
-  return path.relative(process.cwd(), file);
+  return show(file);
 }
 /**
  * A film of a set without moves (a loop, a reveal) is cut to the seconds asked from after Closeup's
@@ -355,7 +434,8 @@ async function layInto(raw, take) {
   await maskPage.close();
   await sharp.close();
   const aspect = (take.width / take.height) / (layout.w / layout.h);
-  if (Math.abs(aspect - 1) > 0.04) console.log(`  ! the footage is ${(take.width / take.height).toFixed(3)}:1 and the slot ${(layout.w / layout.h).toFixed(3)}:1: it's cropped to fill. Give the slot aspect-ratio: ${take.width} / ${take.height} to show it whole.`);
+  console.log(`slot   ${(layout.w / layout.h).toFixed(3)}:1, footage ${(take.width / take.height).toFixed(3)}:1`);
+  if (Math.abs(aspect - 1) > 0.01) console.log(`  ! they differ by ${(Math.abs(aspect - 1) * 100).toFixed(1)}%: the footage is cropped to fill the slot. Give the slot aspect-ratio: ${take.width} / ${take.height} to show it whole.`);
   ffmpeg(
     "-loop", "1", "-framerate", "60", "-i", still,
     ...trimArgs(), "-i", raw,

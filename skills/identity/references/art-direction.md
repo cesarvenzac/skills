@@ -148,8 +148,8 @@ identity".
 
 - Boards: 4096 px wide. Posters: paper proportions (`.s-poster`). Tall sets: 5:6 (`.s-5x6`).
   Single frames: 16:9 at 3840×2160, or 4:5.
-- The identity in motion: a montage of the applications (hard cuts, 0.25 to 0.4 s each,
-  3840×2160, 60 fps) and the atom moving (a loop), as in `applications.md`.
+- The identity in motion: a montage of the applications (hard cuts, 0.25 to 0.4 s each, 60 fps,
+  1920×1080 for X, 3840×2160 for a portfolio) and the atom moving (a loop), as in `applications.md`.
 - X shows a single image nearly whole. Posts of two to four images are cropped: keep each frame's
   subject and text inside its middle 70 percent, or post them one per tweet.
 

@@ -7,7 +7,8 @@
  * gap) measure the shot's container, the window, not the shot. On the shot, use var(--q) (a
  * hundredth of the shot's shorter side, in px, set by each size class) or put the spacing on its
  * children. And no padding on a shot: it would shrink the box its children's cq units measure.
- * Tiles (.tile) are containers of their own: inside one, cq units are hundredths of the tile.
+ * Tiles (.tile) are containers of their own: inside one, cq units are hundredths of the tile; on
+ * the tile itself (its own background-size, padding), they're still hundredths of the shot.
  *
  * (Shared by the skills in this repository: edit it in shared/ at the root, then run
  * node scripts/sync.mjs.)
@@ -28,6 +29,10 @@
   --accent: #ff5a1f; /* its loudest colour */
   --accent-2: #3e5cff; /* a second colour */
   --accent-3: #9bd36b; /* a third, if the brand has one */
+  /* Text on the dark and on the accents: derived from the brand's dark unless set. */
+  --night-ink: color-mix(in oklab, var(--night), white 94%);
+  --night-ink-2: color-mix(in oklab, var(--night), white 58%);
+  --accent-ink: var(--ink); /* text on an accent field: set to the brand's (often white) */
   --board: #0d0d0d; /* behind a board's tiles: black, or a mid grey like #7b7b7b */
 
   --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -116,16 +121,17 @@ img, svg, video { display: block; }
 
 .f-flat { background: var(--field); }
 .f-paper { --field: var(--paper); background: var(--paper); }
+.f-accent, .f-accent-2, .f-accent-3 { --ink: var(--accent-ink); --ink-2: color-mix(in oklab, var(--accent-ink) 75%, transparent); }
 .f-accent { --field: var(--accent); background: var(--accent); }
 .f-accent-2 { --field: var(--accent-2); background: var(--accent-2); }
 .f-accent-3 { --field: var(--accent-3); background: var(--accent-3); }
 
-/* Night: the brand's dark surface. Text, lines and rings turn light. */
+/* Night: the brand's dark surface. Text, lines and rings turn light, in the dark's own hue. */
 .f-night {
   --field: var(--night);
-  --ink: #f2f1ee;
-  --ink-2: #9a9893;
-  --line: rgb(255 255 255 / 0.16);
+  --ink: var(--night-ink);
+  --ink-2: var(--night-ink-2);
+  --line: color-mix(in oklab, var(--night-ink) 16%, transparent);
   --shade: black;
   background: var(--night);
 }
@@ -148,6 +154,13 @@ img, svg, video { display: block; }
     radial-gradient(70cqw 80cqh at 100% 100%, var(--accent-2), transparent 70%),
     radial-gradient(60cqw 60cqh at 85% 10%, color-mix(in oklab, var(--accent), white 40%), transparent 70%),
     var(--field);
+}
+
+/* A dot grid over a field, when the brand uses one: --cell its pitch, --dot each dot's radius. */
+.dots {
+  background-image: radial-gradient(circle, var(--line) var(--dot, 1px), transparent calc(var(--dot, 1px) + 0.6px));
+  background-size: var(--cell, 2.4cqmin) var(--cell, 2.4cqmin);
+  background-position: center;
 }
 
 /* Hairline grid over a field: the quiet structure behind a frame. --cell sets its spacing. */
@@ -244,7 +257,12 @@ img, svg, video { display: block; }
   padding: var(--gutter, calc(1.6 * var(--q))); /* its tiles are containers of their own: the padding can't skew them */
 }
 
-/* A tile: one application (a poster, a web section, a slide, a card), its own field and container. */
+/*
+ * A tile: one application or one piece of work, its own field and container. On a board, tiles on
+ * the outer rows and columns are cut by the picture's edge (--bleed): give those a wider --m, place
+ * their content toward the inside, or add .edge-l, .edge-r, .edge-t, .edge-b for the sides the edge
+ * cuts: the tile's content then sits in its visible part, whole (an artboard, a full-tile picture).
+ */
 .tile {
   position: relative;
   overflow: hidden;
@@ -255,10 +273,18 @@ img, svg, video { display: block; }
   --m: 7cqmin; /* used by the tile's children, so cqmin here is the tile's */
 }
 
+/* On the tile itself, cq units are the shot's: these pad it by exactly the board's bleed. */
+.tile.edge-l { padding-left: var(--bleed, 4cqmin); }
+.tile.edge-r { padding-right: var(--bleed, 4cqmin); }
+.tile.edge-t { padding-top: var(--bleed, 4cqmin); }
+.tile.edge-b { padding-bottom: var(--bleed, 4cqmin); }
+
 /* ── Compositions: one per shot (or per tile) ─────────────────────────────── */
 
-/* Hero: a line on top, the work below it, running off the bottom edge. */
+/* Hero: a line on top, the work below it, running off the bottom edge (.center: both centred as a block, nothing running off). */
 .c-hero { display: flex; flex-direction: column; align-items: center; }
+.c-hero.center { justify-content: center; }
+:is(.shot, .tile).c-hero.center > .top { margin-top: 0; }
 :is(.shot, .tile).c-hero > .top { text-align: center; margin-top: calc(var(--m) * 1.25); }
 :is(.shot, .tile).c-hero > .plate { width: var(--plate-w, 78cqw); flex: none; margin-top: calc(var(--m) * 0.9); }
 

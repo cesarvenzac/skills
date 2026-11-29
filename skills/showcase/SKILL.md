@@ -75,8 +75,18 @@ showcase/state.mjs` runs `export default async ({ page }) => { … }` (log in, c
 
 Grab the **parts** that carry an idea (a component with `--selector`, a region with `--clip`) at
 `--scale 3` or `4`, not only whole pages: a full page shrunk into a frame is unreadable in a feed. A
-component grabbed with `--selector` comes out cut out, transparent round its own corners: show it as
-a `.plate.cutout`. Look at every plate (open the image) before using it.
+component grabbed with `--selector` comes out cut out, transparent round its own corners and free of
+its containers' borders: show it as a `.plate.cutout`. `--isolate` grabs it at its own size when the
+page draws it scaled or clipped (an app shown at 0.8 inside an artboard). Animations are held still
+first (entrances finished, loops at their start; `--at 2.5` for another moment, `--live` to leave them
+running). Look at every plate (open the image) before using it.
+
+A product behind a login: ask for a demo account (`--prepare` signs in) or a local run with sample
+data; otherwise use what its owners publish (the site, a case study) and say so when handing over.
+
+A tool that works on files (a converter, an editor) needs something to work on. When nobody gives
+you files, use the brand's own media (its logo animation, its link card, the sample files it ships)
+so every number on screen is the tool's real output, and say what you used.
 
 ## 5. Direction
 

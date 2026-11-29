@@ -32,7 +32,9 @@ A size of your own: set `width`, `height` and `--q` (a hundredth of the shorter 
 
 `f-flat` (`--field`), `f-paper`, `f-night` (turns ink, lines and rings light), `f-accent`,
 `f-accent-2`, `f-accent-3`: flat fills, set to the brand's own colours in the set's `:root`. That's
-the default for everything. `.lines` lays a hairline grid over a field, when the brand uses one.
+the default for everything. Text on the dark takes `--night-ink` and `--night-ink-2` (derived from
+`--night` unless set); text on an accent takes `--accent-ink`. `.lines` lays a hairline grid over a
+field and `.dots` a dot grid (`--cell`, `--dot`), when the brand uses one.
 `f-studio`, `f-glow` and `f-mesh` are lit or graded: only when the brand itself looks like that.
 
 ## One per frame
@@ -68,7 +70,10 @@ its own posts and decks, as tiles on a grid running off every edge.
 
 `--cols`, `--rows`, `--gap` (1.3cqmin), `--bleed` (4cqmin, how far the grid runs past each edge),
 `--board` (the colour between tiles), `--tile-radius` (0). Tiles on the outside rows and columns
-are cut by the edge: keep their labels and type toward the inside.
+lose about a tenth to the edge: give them a wider `--m` (`style="--m: 14cqmin"`), place their
+content toward the inside, or add `.edge-l` `.edge-r` `.edge-t` `.edge-b` for the sides the edge cuts,
+so a full-tile picture or artboard sits whole in the visible part. On a tile's own styles (its background, padding), cq units still measure
+the shot; inside it, they measure the tile.
 
 ## Collage
 
@@ -100,7 +105,8 @@ Flat by default; add `.lift` to a plate for a soft shadow in the field's hue (fo
 </section>
 ```
 
-**Float**: the work whole, in the middle (`--plate-w`, `--plate-h`). **Detail**: one component
+**Hero, centred** (`.c-hero.center`): the line and the work as one block in the middle, nothing
+running off. **Float**: the work whole, in the middle (`--plate-w`, `--plate-h`). **Detail**: one component
 large: grab it with `--selector` (it comes out cut out, transparent round its own corners) and
 show it as `.plate.cutout`. **Closeup**: edge to edge, `.lens` with `--zoom`, `--fx`, `--fy`; the
 plate needs `--zoom` × 3840 pixels across (shoot.mjs warns when it hasn't). **Tilt**: laid back in

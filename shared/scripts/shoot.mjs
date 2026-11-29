@@ -5,15 +5,19 @@
 // about what spoils a still: a plate shown larger than its pixels, a font that fell back.
 //
 //   node shoot.mjs showcase/set.html [--out showcase/out] [--scale 2] [--only hero,detail]
-//                  [--at 1.2] [--format png|jpeg] [--dark]
+//                  [--at 1.2] [--format png|jpeg] [--quality 92] [--dark] [--no-sheet]
+//
+// --only shoots some shots (the contact sheet still shows the whole series from out/); --at holds
+// every animation at that many seconds instead of at rest; --no-sheet skips the contact sheet.
 
 import fs from "node:fs";
 import path from "node:path";
-import { ensureDir, fail, holdStill, launch, parseArgs, serve, settle } from "./lib.mjs";
+import { ensureDir, fail, holdStill, launch, parseArgs, serve, settle, show, usage } from "./lib.mjs";
 
 const args = parseArgs(process.argv.slice(2), ["dark", "headed", "no-sheet"]);
 const set = args._[0] && path.resolve(args._[0]);
-if (!set || !fs.existsSync(set)) fail("Usage: node shoot.mjs <set.html> [--out dir] [--scale 2] [--only a,b] [--at seconds] [--format png|jpeg]");
+if (!set) usage(import.meta.url);
+if (!fs.existsSync(set)) fail(`No set at ${set}`);
 const scale = Number(args.scale ?? 2);
 const outDir = path.resolve(args.out ?? path.join(path.dirname(set), "out"));
 const format = args.format === "jpeg" || args.format === "jpg" ? "jpeg" : "png";
@@ -54,7 +58,7 @@ try {
     const file = path.join(outDir, `${shot.id}.${format === "jpeg" ? "jpg" : "png"}`);
     await element.screenshot({ path: file, type: format, ...(format === "jpeg" ? { quality: Number(args.quality ?? 92) } : {}), animations: "allow", scale: "device" });
     made.push({ ...shot, file, ...report });
-    console.log(`shot   ${path.relative(process.cwd(), file)}  ${report.width * scale}×${report.height * scale}`);
+    console.log(`shot   ${show(file)}  ${report.width * scale}×${report.height * scale}`);
     for (const warning of report.warnings) console.log(`  ! ${warning}`);
   }
 
@@ -71,7 +75,7 @@ try {
       .filter(Boolean);
     const sheet = path.join(outDir, "_sheet.png");
     await contactSheet(context, series, sheet);
-    console.log(`sheet  ${path.relative(process.cwd(), sheet)}  (the whole series at feed size: look at this first)`);
+    console.log(`sheet  ${show(sheet)}  (the whole series at feed size: look at this first)`);
   }
 } finally {
   await browser.close();

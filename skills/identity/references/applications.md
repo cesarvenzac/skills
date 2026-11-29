@@ -140,8 +140,8 @@ A collage (`.c-collage`) places tiles by hand in percent of the picture (`--x`, 
 ## The identity in motion
 
 - **Montage**: every application, one after another in hard cuts, 0.25 to 0.4 s each, 2 to 4 s in
-  all, 3840×2160 at 60 fps. Shoot the applications as 16:9 frames, then:
-  `node scripts/montage.mjs out/cover.png out/web.png out/poster.png … --each 0.3`.
+  all, at 60 fps (1920×1080 for X, `--size 3840x2160` for a portfolio). Shoot the applications as
+  16:9 frames, then: `node scripts/montage.mjs out/cover.png out/web.png out/poster.png … --each 0.3`.
 - **The atom moving**: a loop of a few seconds, the atom changing state (assembling, filling,
   sweeping), filmed from a shot of the set:
   `node scripts/film.mjs brand/set.html --shot atom --seconds 6 --loop`. Every animation's period
