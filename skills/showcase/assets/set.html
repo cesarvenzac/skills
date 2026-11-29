@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showcase set</title>
+<!--
+  A set: each <section data-shot="id"> is one picture (or the frame of one film). shoot.mjs shoots
+  them all at 2×; film.mjs films one. Open this file in a browser to see them while you work.
+
+  1. The brand's fonts: replace the link below (Google Fonts), or add @font-face rules pointing at
+     the brand's font files. display=block keeps a fallback from being shot.
+  2. The brand's tokens: the :root block below, from grab.mjs --brand and the brand's own files.
+  3. The shots: replace the examples with the brand's real work. More in references/shots.md.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<link rel="stylesheet" href="set.css">
+<style>
+:root {
+  --field: #efeee9;   /* the brand's background */
+  --paper: #fbfaf7;   /* its light surface */
+  --night: #121212;   /* its dark surface */
+  --ink: #141414;
+  --ink-2: #6d6b67;
+  --accent: #ff5a1f;  /* its primary colour */
+  --accent-2: #3e5cff;
+  --board: #0d0d0d;
+  --font-display: "Inter", sans-serif;
+  --font-text: "Inter", sans-serif;
+  --display-weight: 500;
+  --radius: 1.2cqmin; /* echo the product's own corners */
+}
+</style>
+</head>
+<body>
+
+<!-- The board: everything the brand has made, tiles running off every edge. -->
+<section data-shot="board" class="shot s-board c-board" style="--cols: 4; --rows: 3">
+  <div class="canvas">
+    <div class="tile f-accent c-lockup" style="grid-column: span 2; --ink: #fff"><div class="mark"><!-- the logo's SVG --></div></div>
+    <div class="tile f-night c-float"><div class="plate"><img src="plates/editor.png" alt=""></div></div>
+    <div class="tile f-paper c-detail"><div class="plate cutout"><img src="plates/card.png" alt=""></div></div>
+    <div class="tile f-paper" style="grid-column: span 2; grid-row: span 2"><img src="plates/home.png" alt="" style="width: 100%"></div>
+    <div class="tile f-night c-float" style="grid-row: span 2"><div class="plate"><img src="plates/mobile.png" alt=""></div></div>
+    <div class="tile f-paper c-float"><div class="plate"><img src="plates/og.png" alt=""></div></div>
+    <div class="tile f-accent-2 c-detail"><div class="plate cutout"><img src="plates/toast.png" alt=""></div></div>
+  </div>
+</section>
+
+<!-- A product moment: the brand's own line, the work running off the bottom. -->
+<section data-shot="hero" class="shot s-16x9 f-paper c-hero">
+  <div class="top"><h1 class="headline" style="--size: 6.5cqmin">The brand's own line.</h1></div>
+  <div class="plate" style="--plate-w: 66cqw"><img src="plates/editor.png" alt=""></div>
+</section>
+
+<!-- One component, large, on the brand's dark. -->
+<section data-shot="detail" class="shot s-16x9 f-night c-detail">
+  <div class="plate cutout" style="--plate-w: 52cqw"><img src="plates/card.png" alt=""></div>
+</section>
+
+<!-- Where a walkthrough of the live product goes (film.mjs --into set.html --slot walk). -->
+<section data-shot="walk" class="shot s-16x9 f-paper c-hero">
+  <div class="top"><h1 class="headline" style="--size: 6cqmin">What the clip shows.</h1></div>
+  <div class="plate slot" style="--aspect: 16 / 10; width: 66cqw"></div>
+</section>
+
+</body>
+</html>

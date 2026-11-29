@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Identity</title>
+<!--
+  The identity as a set: each <section data-shot="id"> is one page of the brand book or one
+  application, shot at 2× by scripts/shoot.mjs. Open this file in a browser to see it as you work.
+
+  1. Fonts: the identity's typefaces (Google Fonts link below, or @font-face to files).
+  2. Tokens: the :root block. Write the same values to brand/tokens.css when they're settled.
+  3. The atom: draw it once (generative.js or an inline SVG <symbol>) and use it everywhere.
+  4. Replace every example below with the identity's own. Markup for more in references/applications.md.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..600&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<link rel="stylesheet" href="set.css">
+<style>
+:root {
+  --field: #efeee9;  /* light neutral */
+  --paper: #fbfaf7;
+  --night: #121212;  /* dark neutral */
+  --ink: #141414;
+  --ink-2: #6d6b67;
+  --accent: #ff5a1f;
+  --accent-2: #3e5cff;
+  --accent-3: #9bd36b;
+  --board: #0d0d0d;
+  --font-display: "Inter", sans-serif;
+  --font-text: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --display-weight: 400;
+}
+/* The atom, and anything particular to this identity, here. */
+</style>
+</head>
+<body>
+
+<!-- The atom, drawn once, used by every page and application below. -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="atom" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="50" r="14" fill="currentColor"/></symbol>
+</svg>
+
+<section data-shot="cover" class="shot s-16x9 f-night c-poster">
+  <span class="label">Brand · identity · 2026</span>
+  <h1 class="headline" style="--size: 14cqmin">Brand</h1>
+</section>
+
+<section data-shot="idea" class="shot s-16x9 f-paper">
+  <div class="pin-tl label">The idea</div>
+  <h2 class="headline" style="position: absolute; left: var(--m); bottom: var(--m); --size: 6.5cqmin; --measure: 18ch">What the product does, becoming what the brand draws.</h2>
+  <svg style="position: absolute; right: var(--m); top: 50%; translate: 0 -50%; width: 40cqh; aspect-ratio: 1; color: var(--accent)"><use href="#atom"/></svg>
+</section>
+
+<section data-shot="colour" class="shot s-16x9 c-grid f-paper" style="--cols: 5">
+  <div class="tile f-night" style="grid-column: span 2"><span class="label pin-bl">Night · #121212</span></div>
+  <div class="tile f-paper hair"><span class="label pin-bl">Paper · #fbfaf7</span></div>
+  <div class="tile f-accent"><span class="label pin-bl">Accent · #ff5a1f</span></div>
+  <div class="tile f-accent-2" style="--ink: #fff"><span class="label pin-bl">Accent 2 · #3e5cff</span></div>
+</section>
+
+<section data-shot="type" class="shot s-16x9 f-paper">
+  <h2 class="headline pin-tl" style="--size: 22cqmin">Aa Brand</h2>
+  <div class="pin-bl" style="display: grid; gap: 1.2cqmin">
+    <span class="label">Display · Inter 400</span><span class="label">Text · Inter 400</span><span class="label">Mono · JetBrains Mono 400</span>
+  </div>
+</section>
+
+<section data-shot="poster" class="shot s-poster f-accent c-poster" style="--ink: #fff; --m: calc(4.5 * var(--q))">
+  <h1 class="headline" style="--size: 15cqmin">Three to seven words.</h1>
+  <div class="art bleed"><div class="gen" id="poster-art"></div></div>
+  <span class="label" style="--label: #fff">brand.com</span>
+</section>
+
+<section data-shot="board" class="shot s-board c-board" style="--cols: 4; --rows: 3">
+  <div class="canvas">
+    <!-- Tiles on the board's edge are cut by it: their margin (--m) wide enough to keep type clear. -->
+    <div class="tile f-accent c-poster" style="grid-column: span 2; --ink: #fff; --m: 14cqmin">
+      <span class="label" style="--label: #fff">Launch · 2026</span>
+      <h3 class="headline" style="--size: 12cqmin">Three to seven words.</h3>
+    </div>
+    <div class="tile f-night"><div class="gen" id="board-strand"></div></div>
+    <div class="tile f-paper c-lockup"><svg class="mark" style="--mark-w: 36cqmin; aspect-ratio: 1; color: var(--ink)"><use href="#atom"/></svg></div>
+    <div class="tile f-paper lines" style="grid-column: span 2; grid-row: span 2">
+      <div class="nav"><span class="wordmark" style="--size: 2.6cqmin">Brand</span><span>Product</span><span>Docs</span><span class="btn" style="--size: 2cqmin">Start</span></div>
+      <h3 class="headline" style="position: absolute; left: var(--m); top: 18cqmin; --size: 8cqmin">What it does, plainly.</h3>
+    </div>
+    <div class="tile f-night" style="grid-row: span 2"><div class="gen" id="board-grid"></div></div>
+    <div class="tile f-accent-2"></div>
+    <div class="tile f-paper"></div>
+  </div>
+</section>
+
+<script type="module">
+  import { rays, strand, grid } from "./generative.js";
+  rays("#poster-art", { from: [0.85, 0.05], to: [[-0.05, 0.92], [0.7, 0.92]], count: 8, colors: ["#fff", "#ffd3c2", "#3e5cff"] });
+  strand("#board-strand", { colors: ["#ff5a1f", "#fff"], labelColor: "#9a9893", count: 320, labels: 5 });
+  grid("#board-grid", { mode: "tunnel", color: "#9a9893", opacity: 0.5, depth: 9, lines: 8 });
+</script>
+</body>
+</html>

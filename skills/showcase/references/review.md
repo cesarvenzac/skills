@@ -1,0 +1,46 @@
+# Review
+
+Nothing leaves without being looked at. After every shoot, read `out/_sheet.png` (the whole series
+at the size a feed shows it, films by their posters), then each shot at full size. Judge it as the
+person scrolling past, then as the designer who'd post it. Fix, shoot again. Two passes at least;
+most good series take three.
+
+## Faithful
+
+- **The brand's own.** Every colour, typeface, logo and graphic in a frame comes from the brand. Name
+  where each came from if you can't see it at once (`brand.json`, the repo, the site).
+- **The product as it is.** Real screens, real copy, real numbers, real states. Nothing retouched,
+  nothing invented, no feature it doesn't have.
+- **Its words.** Headlines are the brand's own lines, or flagged as new copy.
+
+## At feed size (the contact sheet)
+
+- **The one idea.** Say what each frame shows in a few words. If you can't, it has two: split it.
+- **Legible.** The work's key text and any headline read at this size. Grey lines mean crop closer.
+- **Hook.** The first frame would stop a thumb: the board, or the best product moment.
+- **One series.** The same margins, type, radius and treatment; fields and density varied on purpose.
+- **Centre-safe**, for frames posted two to four to a tweet: subject and text inside the middle
+  70 percent. A frame posted alone can use its edges.
+
+## At full size (each shot)
+
+- **Sharp.** No `soft:` warnings; zoom in on the plates' type.
+- **Fonts.** No `font … isn't available` warnings.
+- **Edges.** On the margin, or bled off by 15 percent or more. Nothing almost touches an edge; on a
+  board, nothing important in the part of a tile the edge cuts.
+- **Clean plates.** No scrollbars, cookie banners, focus rings, half-loaded images, debug bars, or a
+  frame inside a frame (an element's own border inside the plate's).
+- **Flat and honest.** No shadows, glows, gradients, devices or tilts the series didn't choose.
+
+## Tells of template work
+
+A whole page shrunk into a frame; UI too small to read; an empty product; mockup devices and 3D
+tilts for no reason; gradients and glows that aren't the brand's; invented taglines, motifs or
+colours; labels that say nothing; italic emphasis; borders round everything; lorem ipsum,
+placeholder avatars, invented numbers. Take out any you find.
+
+## Saying what's done
+
+Give each file's path and size, one line on what each frame is for, what was missing from the brand
+(a logo file, a dark version) and how you handled it, and what would make the series better.
+Don't call a series final while a check above fails; say which fails and why.

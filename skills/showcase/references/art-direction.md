@@ -1,0 +1,115 @@
+# Art direction
+
+The bar is how the best independent brand studios present work: big, sharp, flat, arranged with
+care, in the work's own colours and type. Showcase reaches that finish **without changing the
+work**. It's opinionated on purpose: a presentation that hedges looks like a template.
+
+## Contents
+
+1. Render, don't rebrand
+2. The work, big and sharp
+3. Flat presentation
+4. The frames
+5. Boards
+6. Words
+7. Composition
+8. Texture
+9. Sizes and delivery
+10. Tells of template work
+
+## 1. Render, don't rebrand
+
+Everything that is the brand comes from the brand: the logo, the colours, the typefaces, the
+illustrations, the copy, the product. What a showcase adds is presentation only: the frame, the
+field behind the work (one of the brand's own colours, or a neutral), the crop, the scale, the
+arrangement, the motion.
+
+- Read the brand from the work: `grab.mjs --brand` (colours, fonts, radius, logo), the site's CSS
+  variables, the repo's tokens and assets, the brand's existing posts and decks.
+- Don't invent motifs, illustrations, colours or a new graphic language. If the brand has none
+  worth showing, show the product well; designing a system is the identity skill's job.
+- When something the presentation needs is missing (a logo file, a dark version), use what exists
+  and say what's missing, rather than making one up.
+
+## 2. The work, big and sharp
+
+- **Crop to what matters.** At feed size (about 600 pixels wide) a whole 1440-pixel page shows its
+  body text at under 6 pixels: grey lines. Grab the component (`--selector`), the region (`--clip`)
+  or the state that carries the frame's idea, and show it large. The work's key text should be at
+  least 2cqmin tall in the shot.
+- **Sharp.** Plates at `--scale 3` or `4`; shoot.mjs warns `soft:` when one is drawn larger than its
+  pixels. Close-ups need the part grabbed alone at a high scale.
+- **In use.** The product with real content in a state worth showing (`--files`, `--prepare`,
+  `--ready`), never empty, never lorem ipsum, never fake data.
+- **Faithful.** The screen as it is: no retouched copy, no invented features, no numbers it doesn't
+  show.
+
+## 3. Flat presentation
+
+- Fields are flat fills of the brand's own colours (its background, its dark, its accent) or of a
+  neutral (near-black, a mid grey, an off-white). No lit backgrounds or glows that aren't the brand's.
+- No drop shadows by default: a hairline edge (the plate's ring) separates a light screen from a light
+  field. A soft shadow (`.lift`) only if a whole series wants it.
+- No mockup devices, tilted 3D screens or perspective unless they say something (a phone frame for
+  a mobile product). Straight on, big, crisp reads as confident.
+
+## 4. The frames
+
+- **One per frame**: one screen, page, component or asset, centred on a field with a generous margin
+  (12 to 18 percent), flat. A series alternates the brand's light and dark fields. 16:9, or a tall
+  5:6 for a set.
+- **Running off**: the work larger than the frame, cut by the bottom or side edge by 15 percent or
+  more, with a line of the brand's own words above it.
+- **Detail**: one component, huge (`.plate.cutout` for an element grabbed on its own).
+- **Close-up**: the camera in on a part of the work, edge to edge (`.c-closeup`).
+- **Board**: everything together (section 5).
+- **Film frame**: a designed frame with a slot the product's footage plays in (`motion.md`).
+
+## 5. Boards
+
+A board shows the whole body of work in one picture, the way studios post an identity.
+
+- What goes on it is what exists: the product's screens and states, pages of the site, components,
+  the logo on its colours, the brand's own posts, decks, illustrations, its OG image.
+- 4096 pixels wide (`.s-board`, `.s-board-wide`), tiles on a grid running off every edge, on black
+  or a mid grey, even gutters (1 to 1.5 percent of the width), square corners unless the brand is
+  round.
+- Tiles of different sizes; each holds one thing, cropped to read; fields alternate the brand's own.
+- Keep important content away from the tiles cut by the edge.
+
+## 6. Words
+
+- The brand's own words: its tagline, headings from its site, its product's copy. Don't write new
+  taglines; if the user asks for launch copy, write it in the brand's voice and say it's new.
+- Few: three to seven words in a frame, in the brand's display face, light to medium weight, big.
+- Captions, if any: the project's name and what the frame shows, small, at the margin.
+- Labels (`.label`) only for facts: a version, a date, a file name.
+
+## 7. Composition
+
+- **Margins.** Everything at an edge sits on the margin (`--m`, 6.5 percent of the short side).
+- **Bleed decisively**, or not at all: 15 percent or more.
+- **One idea per frame**, one hero; anything else under half its weight.
+- **Density varies on purpose** across a series: the board (everything), the product moment, the
+  detail, the quiet one (the logo on its colour).
+
+## 8. Texture
+
+As the brand: clean for digital brands (`--grain: 0` or the default trace); grain only where the
+brand itself is printed or warm. Real photographs only, the brand's own.
+
+## 9. Sizes and delivery
+
+- Boards 4096 px wide; single frames 3840×2160 (16:9), 2160×2700 (4:5), or 2528×3012 (5:6 sets).
+- Films: montage of the frames at 3840×2160, 60 fps; walkthroughs at 1920×1080 or 2560×1440.
+- X shows a single image nearly whole; posts of two to four are cropped: keep each frame's subject
+  inside its middle 70 percent, or post one per tweet.
+
+## 10. Tells of template work
+
+- a whole page shrunk into a frame; UI too small to read; an empty product;
+- mockup devices, floating 3D screens and tilts for no reason;
+- gradients, glows and shadows behind the work that aren't the brand's;
+- colours, motifs or taglines the brand doesn't have;
+- pills and labels that say nothing; italic emphasis; borders round everything;
+- lorem ipsum, placeholder avatars, invented numbers.

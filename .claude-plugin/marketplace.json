@@ -1,0 +1,64 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "cesarvenzac",
+  "description": "Agent skills by César Venzac.",
+  "owner": {
+    "name": "César Venzac",
+    "url": "https://cesarvenzac.com"
+  },
+  "plugins": [
+    {
+      "name": "showcase",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/showcase"
+      ],
+      "description": "Renders existing work (a brand, a product, a site, a design) into studio-grade images and videos without changing it: boards, frames, close-ups, montages and cursor walkthroughs filmed with Closeup.",
+      "author": {
+        "name": "César Venzac",
+        "url": "https://cesarvenzac.com"
+      },
+      "homepage": "https://github.com/cesarvenzac/skills/tree/main/skills/showcase",
+      "repository": "https://github.com/cesarvenzac/skills",
+      "license": "MIT",
+      "keywords": [
+        "showcase",
+        "render",
+        "mockup",
+        "launch",
+        "social",
+        "video",
+        "montage",
+        "closeup",
+        "playwright"
+      ]
+    },
+    {
+      "name": "identity",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/identity"
+      ],
+      "description": "Designs a brand identity system, or evolves one: the graphic idea from what the product does, the atom, palette, type, applications, a board, the identity in motion, tokens and a brand book.",
+      "author": {
+        "name": "César Venzac",
+        "url": "https://cesarvenzac.com"
+      },
+      "homepage": "https://github.com/cesarvenzac/skills/tree/main/skills/identity",
+      "repository": "https://github.com/cesarvenzac/skills",
+      "license": "MIT",
+      "keywords": [
+        "identity",
+        "brand",
+        "branding",
+        "rebrand",
+        "design-system",
+        "logo",
+        "guidelines",
+        "posters"
+      ]
+    }
+  ]
+}
